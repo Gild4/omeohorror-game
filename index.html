@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Omeo</title>
+<style>
+* {
+margin: 0;
+padding: 0;
+box-sizing: border-box;
+}
+body {
+background-color: #000;
+display: flex;
+justify-content: center;
+align-items: center;
+min-height: 100vh;
+touch-action: manipulation;
+font-family: 'Courier New', monospace;
+overflow: hidden;
+}
+#gameContainer {
+position: relative;
+width: 100%;
+max-width: 640px;
+max-height: 90vh;
+}
+canvas {
+display: block;
+width: 100%;
+height: auto;
+image-rendering: pixelated;
+image-rendering: crisp-edges;
+border: 4px solid #333;
+box-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+}
+#playButton {
+position: absolute;
+bottom: 30px;
+left: 50%;
+transform: translateX(-50%);
+background: transparent;
+color: white;
+border: 3px solid black;
+padding: 15px 60px;
+font-size: 28px;
+font-weight: bold;
+letter-spacing: 3px;
+border-radius: 10px;
+cursor: pointer;
+box-shadow: 0 4px 10px rgba(0, 0, 0, 0.5);
+text-shadow:
+-2px -2px 0 #000,
+2px -2px 0 #000,
+-2px 2px 0 #000,
+2px 2px 0 #000;
+z-index: 10;
+touch-action: manipulation;
+transition: all 0.2s;
+font-family: 'Courier New', monospace;
+}
+#playButton:active {
+transform: translateX(-50%) scale(0.97);
+box-shadow: 0 2px 5px rgba(0, 0, 0, 0.7);
+background: rgba(255, 255, 255, 0.2);
+}
+#playButton.green {
+color: #2ecc71;
+border-color: #2ecc71;
+text-shadow:
+-2px -2px 0 #006400,
+2px -2px 0 #006400,
+-2px 2px 0 #006400,
+2px 2px 0 #006400;
+}
+#controls {
+position: absolute;
+bottom: 10px;
+width: 100%;
+display: flex;
+justify-content: space-around;
+z-index: 20;
+display: none;
+}
+.control-btn {
+width: 60px;
+height: 60px;
+border-radius: 50%;
+background: rgba(255, 255, 255, 0.8);
+border: 3px solid #000;
+font-weight: bold;
+font-size: 20px;
+display: flex;
+justify-content: center;
+align-items: center;
+touch-action: manipulation;
+user-select: none;
+box-shadow: 0 3px 10px rgba(0,0,0,0.5);
+}
+.control-btn:active {
+transform: scale(0.9);
+background: rgba(200, 200, 200, 0.9);
+}
+#jumpBtn {
+width: 80px;
+height: 80px;
+font-size: 24px;
+}
+#interactBtn {
+width: 70px;
+height: 70px;
+font-size: 18px;
+background: #4CC9F0;
+}
+#inventoryBtn {
+position: absolute;
+top: 10px;
+left: 10px;
+background: rgba(0, 0, 0, 0.7);
+color: white;
+border: 2px solid #fff;
+padding: 8px 15px;
+font-size: 18px;
+font-weight: bold;
+border-radius: 5px;
+cursor: pointer;
+z-index: 30;
+display: none;
+}
+#notification {
+position: absolute;
+top: 10px;
+right: -200px;
+background: rgba(0, 0, 0, 0.8);
+color: white;
+padding: 10px 15px;
+border-radius: 5px;
+display: flex;
+align-items: center;
+z-index: 40;
+transition: right 0.5s ease;
+font-family: 'Courier New', monospace;
+}
+#notification.show {
+right: 10px;
+}
+#notification canvas {
+width: 40px;
+height: 30px;
+margin-right: 10px;
+image-rendering: pixelated;
+}
+#inventoryPanel {
+display: none;
+position: fixed;
+top: 50%;
+left: 50%;
+transform: translate(-50%, -50%);
+background: rgba(30, 30, 40, 0.95);
+color: white;
+padding: 25px;
+border: 4px solid #fff;
+border-radius: 15px;
+z-index: 100;
+width: 85%;
+max-width: 500px;
+box-shadow: 0 0 30px rgba(0, 0, 0, 0.8);
+}
+#closeInventoryBtn {
+position: absolute;
+top: 15px;
+right: 15px;
+background: #e63946;
+color: white;
+border: none;
+width: 40px;
+height: 40px;
+border-radius: 50%;
+font-size: 24px;
+font-weight: bold;
+cursor: pointer;
+z-index: 101;
+}
+#inventoryTitle {
+text-align: center;
+font-size: 28px;
+margin-bottom: 25px;
+text-shadow: 0 0 10px #4cc9f0;
+letter-spacing: 2px;
+}
+#inventoryContent {
+min-height: 200px;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+font-size: 20px;
+color: #aaa;
+text-align: center;
+padding: 10px;
+}
+.inventory-item {
+display: flex;
+align-items: center;
+margin: 15px 0;
+padding: 10px;
+background: rgba(50, 50, 70, 0.8);
+border-radius: 10px;
+width: 100%;
+}
+.inventory-item canvas {
+width: 50px;
+height: 40px;
+margin-right: 15px;
+image-rendering: pixelated;
+}
+.inventory-item-name {
+font-size: 18px;
+font-weight: bold;
+color: #4cc9f0;
+}
+.drone-control-btn {
+position: absolute;
+width: 65px;
+height: 65px;
+border-radius: 50%;
+background: rgba(50, 50, 70, 0.9);
+border: 3px solid #fff;
+display: flex;
+flex-direction: column;
+align-items: center;
+justify-content: center;
+cursor: pointer;
+box-shadow: 0 3px 10px rgba(0,0,0,0.7);
+z-index: 50;
+display: none;
+}
+.drone-control-btn canvas {
+width: 45px;
+height: 45px;
+image-rendering: pixelated;
+}
+#droneMoveBtn {
+bottom: 90px;
+left: calc(25% - 32px);
+}
+#droneTeleportBtn {
+bottom: 90px;
+right: calc(25% - 32px);
+}
+#languageSelector {
+position: absolute;
+top: 10px;
+right: 10px;
+background: rgba(0, 0, 0, 0.7);
+color: white;
+border: 2px solid #fff;
+padding: 8px 15px;
+font-size: 16px;
+font-weight: bold;
+border-radius: 5px;
+cursor: pointer;
+z-index: 30;
+display: none;
+}
+#languageSelector select {
+background: rgba(0, 0, 0, 0.7);
+color: white;
+border: 1px solid #fff;
+padding: 5px;
+font-size: 14px;
+border-radius: 3px;
+}
+#gameStatusMessage {
+position: absolute;
+bottom: 10px;
+left: 0;
+right: 0;
+text-align: center;
+color: white;
+font-size: 14px;
+z-index: 5;
+padding: 5px;
+background: rgba(0, 0, 0, 0.5);
+display: none;
+}
+</style>
+</head>
+<body>
+<div id="gameContainer">
+<canvas id="gameCanvas" width="640" height="480"></canvas>
+<button id="playButton">PLAY</button>
+<div id="controls">
+<div class="control-btn" id="leftBtn">←</div>
+<div class="control-btn" id="jumpBtn">JUMP</div>
+<div class="control-btn" id="interactBtn">E</div>
+<div class="control-btn" id="rightBtn">→</div>
+</div>
+<button id="inventoryBtn">INVENTORY</button>
+<div id="notification">
+<canvas id="itemCanvas" width="40" height="30"></canvas>
+<span>x1</span>
+</div>
+<div class="drone-control-btn" id="droneTeleportBtn">
+<canvas id="teleportIcon" width="45" height="45"></canvas>
+</div>
+<div class="drone-control-btn" id="droneMoveBtn">
+<canvas id="moveIcon" width="45" height="45"></canvas>
+</div>
+<select id="languageSelector">
+<option value="ru">Русский</option>
+<option value="en" selected>English</option>
+<option value="zh">中文</option>
+</select>
+<div id="gameStatusMessage">Game is not finished yet! There might be some bugs or inaccuracies.</div>
+</div>
+<div id="inventoryPanel">
+<button id="closeInventoryBtn">X</button>
+<div id="inventoryTitle">INVENTORY</div>
+<div id="inventoryContent">
+Nothing here yet...
+</div>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const playButton = document.getElementById('playButton');
+const controls = document.getElementById('controls');
+const leftBtn = document.getElementById('leftBtn');
+const rightBtn = document.getElementById('rightBtn');
+const jumpBtn = document.getElementById('jumpBtn');
+const interactBtn = document.getElementById('interactBtn');
+const inventoryBtn = document.getElementById('inventoryBtn');
+const notification = document.getElementById('notification');
+const itemCanvas = document.getElementById('itemCanvas');
+const itemCtx = itemCanvas.getContext('2d');
+const inventoryPanel = document.getElementById('inventoryPanel');
+const closeInventoryBtn = document.getElementById('closeInventoryBtn');
+const inventoryContent = document.getElementById('inventoryContent');
+const droneTeleportBtn = document.getElementById('droneTeleportBtn');
+const droneMoveBtn = document.getElementById('droneMoveBtn');
+const teleportIconCanvas = document.getElementById('teleportIcon');
+const moveIconCanvas = document.getElementById('moveIcon');
+const teleportIconCtx = teleportIconCanvas.getContext('2d');
+const moveIconCtx = moveIconCanvas.getContext('2d');
+const languageSelector = document.getElementById('languageSelector');
+const gameStatusMessage = document.getElementById('gameStatusMessage');
+ctx.imageSmoothingEnabled = false;
+itemCtx.imageSmoothingEnabled = false;
+teleportIconCtx.imageSmoothingEnabled = false;
+moveIconCtx.imageSmoothingEnabled = false;
+// Language support
+const translations = {
+ru: {
+playButton: 'ИГРАТЬ',
+inventoryBtn: 'ИНВЕНТАРЬ',
+inventoryTitle: 'ИНВЕНТАРЬ',
+emptyInventory: 'Тут пока пусто...',
+keycard: 'Синяя ключ-карта',
+remote: 'Пульт управления',
+batteries: 'Батарейки',
+droneControl: 'Управление дроном',
+teleportDrone: 'Телепортация дрона',
+moveDrone: 'Перемещение дрона',
+tutorial1: 'Используйте кнопки со стрелками и «Jump» для передвижения',
+tutorial2: 'Используйте кнопку E для взаимодействия с вещами/входами в дверные проёмы',
+tutorial3: 'Нажмите на кнопку со стрелкой влево от пульта, чтобы управлять игрушкой',
+tutorial4: 'Нажмите на кнопку со стрелкой на пульте, чтобы телепортировать игрушку в текущую локацию',
+clockMessage: 'Для родителя, ищущего своих детей, это деликатное дело.',
+clockInstruction: 'Нажмите на часы, чтобы перевести время',
+gameStatus: 'Игра ещё не закончена! Возможны некоторые ошибки или неточности.',
+droneMoveHint: 'Выберите место для перемещения дрона(нажмите в любое место на локации)',
+collectBatteries: 'Найдите две батарейки, чтобы использовать игрушку',
+activateDrone: 'Дрон активирован! Теперь вы можете управлять им.',
+startTutorial: 'Нажмите на кнопку со стрелкой влево от пульта, чтобы управлять игрушкой',
+teleportTutorial: 'Нажмите на кнопку со стрелкой на пульте, чтобы телепортировать игрушку в текущую локацию'
+},
+en: {
+playButton: 'PLAY',
+inventoryBtn: 'INVENTORY',
+inventoryTitle: 'INVENTORY',
+emptyInventory: 'Nothing here yet...',
+keycard: 'Blue Keycard',
+remote: 'Remote Control',
+batteries: 'Batteries',
+droneControl: 'Drone Control',
+teleportDrone: 'Teleport Drone',
+moveDrone: 'Move Drone',
+tutorial1: 'Use arrow keys and Jump to move around',
+tutorial2: 'Press E to interact with objects/doors',
+tutorial3: 'Press the left arrow button on the remote to control the drone',
+tutorial4: 'Press the arrow button on the remote to teleport the drone to current location',
+clockMessage: 'For a parent looking for their children, this is a delicate matter.',
+clockInstruction: 'Click on the clock to change time',
+gameStatus: 'Game is not finished yet! There might be some bugs or inaccuracies.',
+droneMoveHint: 'Select a location to move the drone (click anywhere on the location)',
+collectBatteries: 'Find two batteries to use the toy',
+activateDrone: 'Drone activated! Now you can control it.',
+startTutorial: 'Press the left arrow button on the remote to control the drone',
+teleportTutorial: 'Press the arrow button on the remote to teleport the drone to current location'
+},
+zh: {
+playButton: '开始游戏',
+inventoryBtn: '物品栏',
+inventoryTitle: '物品栏',
+emptyInventory: '这里还什么都没有...',
+keycard: '蓝色钥匙卡',
+remote: '遥控器',
+batteries: '电池',
+droneControl: '无人机控制',
+teleportDrone: '传送无人机',
+moveDrone: '移动无人机',
+tutorial1: '使用方向键和跳跃按钮来移动',
+tutorial2: '按 E 键与物品/门互动',
+tutorial3: '点击遥控器上的左箭头按钮来控制无人机',
+tutorial4: '点击遥控器上的箭头按钮将无人机传送到当前位置',
+clockMessage: '对于寻找自己孩子的父母来说，这是一个敏感问题。',
+clockInstruction: '点击时钟改变时间',
+gameStatus: '游戏尚未完成！可能存在一些错误或不准确之处。',
+droneMoveHint: '选择一个位置来移动无人机（点击位置上的任意地方）',
+collectBatteries: '找到两块电池来使用玩具',
+activateDrone: '无人机已激活！现在你可以控制它了。',
+startTutorial: '点击遥控器上的左箭头按钮来控制无人机',
+teleportTutorial: '点击遥控器上的箭头按钮将无人机传送到当前位置'
+}
+};
+let currentLanguage = 'en';
+let translation = translations[currentLanguage];
+// Game states and variables
+let gameState = 'menu';
+let fadeAlpha = 0;
+const fadeSpeed = 0.03;
+let sceneTime = 0;
+let messageAlpha = 0;
+let clockAlpha = 0;
+let clockScale = 1.0;
+let clockAnimationState = null;
+const clockAnimationSpeed = 0.08;
+// Clock functionality variables
+let clockClickCount = 0;
+let lastClockClickTime = 0;
+let isQuickFading = false;
+let quickFadeAlpha = 0;
+let quickFadeDirection = null;
+let currentHour = 3;
+let doorOpen = false;
+let captainSmudged = false;
+let afterFifthClickFade = false;
+let blackScreenStartTime = 0;
+// Main game variables
+let playerRoomX = 1000;
+let playerY = 320;
+let playerVelocityY = 0;
+let isJumping = false;
+let leftPressed = false;
+let rightPressed = false;
+let interactPressed = false;
+let interactCooldown = false;
+const roomWidth = 3500;
+const maxBackgroundOffset = roomWidth - canvas.width;
+let backgroundOffsetX = 680;
+let playerScreenX = 320;
+let walkCycle = 0;
+let isWalking = false;
+let currentRoom = 0;
+// Game items and interactions
+let hasBlueKeycard = false;
+let hasRemote = false;
+let batteriesCollected = 0;
+let keycard = { roomX: 450, roomY: 280, collected: false };
+let cardReader = { roomX: 1650, roomY: 220, state: 'normal', stateTimer: 0 };
+let remoteControl = { roomX: 930, roomY: 310, collected: false };
+let batteries = [
+{ roomX: 300, roomY: 250, room: 2, collected: false },
+{ roomX: 600, roomY: 250, room: 2, collected: false },
+{ roomX: 900, roomY: 250, room: 2, collected: false }
+];
+let doorOpenProgress = 0;
+let notificationTimer = 0;
+let interactionRadius = 150;
+let isTransitioningRooms = false;
+let roomTransitionTimer = 0;
+// Drone variables
+let droneActive = false;
+let droneRoom = 1;
+let droneX = 985;
+let droneY = 185;
+let droneFloatingOffset = 0;
+let droneFloatingDirection = 1;
+let droneTargetX = null;
+let droneTargetY = null;
+let droneMoving = false;
+let droneTeleporting = false;
+let droneTeleportProgress = 0;
+let droneMoveMode = false;
+let droneMarkerX = 0;
+let droneMarkerY = 0;
+let droneMarkerValid = true;
+let droneMoveHintVisible = false;
+// Drone teleport positions for each room
+const droneTeleportPositions = {
+0: { x: 1000, y: 200 },
+1: { x: 985, y: 185 },
+2: { x: 800, y: 200 },
+3: { x: 1200, y: 200 },
+4: { x: 3200, y: 320 }
+};
+// Test buttons for drone interaction
+let testButton1 = { roomX: 460, roomY: 130, touched: false, room: 0 };
+let testButton2 = { roomX: 1800, roomY: 130, touched: false, room: 0, active: false };
+// Yellow door variables
+let yellowDoorOpenProgress = 0;
+let yellowDoorOpenTimer = null;
+// Corridor room variables (room 3)
+let corridorCardReader = { roomX: 2000, roomY: 220, state: 'normal', stateTimer: 0 };
+let corridorDoorOpen = false;
+// Nature room variables (room 4)
+let opilaBird = { roomX: 3200, roomY: 320, fedEggs: 0 };
+// Notification queue systems
+let notificationQueue = [];
+let isShowingNotification = false;
+// Top notification variables (drawn on canvas)
+let topNotificationText = '';
+let topNotificationAlpha = 0;
+let topNotificationTimer = 0;
+// Tutorial state
+let hasShownTutorial = false;
+let hasShownBatteriesTutorial = false;
+let hasShownDroneTutorial = false;
+let droneTutorialStep = 0;
+// Teleport effect variables
+let teleportEffectActive = false;
+let teleportEffectStartTime = 0;
+const TELEPORT_EFFECT_DURATION = 500;
+// Hour hand positions
+const hourHandOffsets = {
+3: { dx: 15, dy: 0 },
+4: { dx: 13, dy: 8 },
+5: { dx: 8, dy: 13 },
+6: { dx: 0, dy: 15 },
+7: { dx: -8, dy: 13 },
+8: { dx: -13, dy: 8 }
+};
+// Interactive objects for highlighting system
+let interactiveObjects = [];
+let closestObject = null;
+// Update UI elements with current language
+function updateUIElements() {
+playButton.textContent = translation.playButton;
+inventoryBtn.textContent = translation.inventoryBtn;
+document.getElementById('inventoryTitle').textContent = translation.inventoryTitle;
+document.getElementById('closeInventoryBtn').textContent = 'X';
+document.getElementById('languageSelector').querySelector('option[value="' + currentLanguage + '"]').selected = true;
+gameStatusMessage.textContent = translation.gameStatus;
+}
+// Language change handler
+languageSelector.addEventListener('change', (e) => {
+currentLanguage = e.target.value;
+translation = translations[currentLanguage];
+updateUIElements();
+});
+// Draw menu background
+function drawMenuBackground() {
+ctx.fillStyle = '#b0b0b0';
+ctx.fillRect(0, 0, 640, 320);
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(0, 320, 640, 160);
+ctx.strokeStyle = '#654321';
+ctx.lineWidth = 2;
+for (let y = 330; y < 480; y += 15) {
+ctx.beginPath();
+ctx.moveTo(0, y);
+ctx.lineTo(640, y);
+ctx.stroke();
+}
+ctx.fillStyle = '#a0a0a0';
+for (let x = 10; x < 640; x += 25) {
+for (let y = 10; y < 320; y += 25) {
+ctx.fillRect(x, y, 3, 3);
+}
+}
+}
+// Draw menu characters
+function drawMenuScene() {
+drawMenuBackground();
+// Jumbo Josh
+ctx.fillStyle = '#2ecc71';
+ctx.fillRect(135 - 20, 320 - 40, 18, 40);
+ctx.fillRect(135 + 2, 320 - 40, 18, 40);
+ctx.fillRect(135 - 35, 320 - 140, 70, 100);
+ctx.fillRect(135 - 50, 320 - 100, 20, 120);
+ctx.fillRect(135 + 30, 320 - 100, 20, 120);
+ctx.fillRect(135 - 45, 320 - 170, 90, 30);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(135 - 35, 320 - 165, 18, 18);
+ctx.fillRect(135 + 17, 320 - 165, 18, 18);
+ctx.fillStyle = '#000000';
+ctx.fillRect(135 - 23, 320 - 160, 8, 8);
+ctx.fillRect(135 + 29, 320 - 160, 8, 8);
+ctx.fillRect(135 - 35, 320 - 145, 70, 8);
+ctx.fillRect(135 - 35, 320 - 137, 70, 8);
+ctx.fillStyle = '#ffffff';
+for (let i = 0; i < 6; i++) {
+ctx.fillRect(135 - 30 + i * 10, 320 - 145, 6, 6);
+ctx.fillRect(135 - 30 + i * 10, 320 - 139, 6, 6);
+}
+// Banbalina
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(205 - 12, 320 - 40, 8, 40);
+ctx.fillRect(205 + 4, 320 - 40, 8, 40);
+ctx.fillRect(205 - 10, 320 - 80, 20, 40);
+ctx.fillRect(205 - 20, 320 - 70, 8, 30);
+ctx.fillRect(205 + 12, 320 - 70, 8, 30);
+ctx.fillRect(205 - 15, 320 - 110, 30, 30);
+ctx.fillRect(205 - 12, 320 - 125, 6, 18);
+ctx.fillRect(205 + 6, 320 - 125, 6, 18);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(205 - 17, 320 - 120, 10, 5);
+ctx.fillRect(205 - 17, 320 - 115, 10, 5);
+ctx.fillStyle = '#ff69b4';
+ctx.fillRect(205 - 14, 320 - 117, 4, 4);
+ctx.fillStyle = '#000000';
+ctx.fillRect(205 - 14, 320 - 106, 10, 10);
+ctx.fillRect(205 + 4, 320 - 106, 10, 10);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(205 - 13, 320 - 105, 8, 8);
+ctx.fillRect(205 + 5, 320 - 105, 8, 8);
+ctx.fillStyle = '#000000';
+ctx.fillRect(205 - 10, 320 - 103, 6, 6);
+ctx.fillRect(205 + 8, 320 - 103, 6, 6);
+ctx.fillStyle = '#000000';
+ctx.fillRect(205 - 8, 320 - 95, 16, 8);
+// Banban
+ctx.fillStyle = '#e63946';
+ctx.fillRect(275 - 12, 320 - 40, 8, 40);
+ctx.fillRect(275 + 4, 320 - 40, 8, 40);
+ctx.fillRect(275 - 10, 320 - 80, 20, 40);
+ctx.fillRect(275 - 20, 320 - 70, 8, 30);
+ctx.fillRect(275 + 12, 320 - 70, 8, 30);
+ctx.fillRect(275 - 15, 320 - 110, 30, 30);
+ctx.fillStyle = '#ff0000';
+ctx.fillRect(275 - 12, 320 - 130, 6, 7);
+ctx.fillStyle = '#ffff00';
+ctx.fillRect(275 - 12, 320 - 123, 6, 7);
+ctx.fillStyle = '#00ff00';
+ctx.fillRect(275 - 12, 320 - 116, 6, 7);
+ctx.fillStyle = '#0000ff';
+ctx.fillRect(275 + 6, 320 - 130, 6, 7);
+ctx.fillStyle = '#ff00ff';
+ctx.fillRect(275 + 6, 320 - 123, 6, 7);
+ctx.fillStyle = '#ffa500';
+ctx.fillRect(275 + 6, 320 - 116, 6, 7);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(275 - 13, 320 - 105, 10, 10);
+ctx.fillRect(275 + 3, 320 - 105, 10, 10);
+ctx.fillStyle = '#000000';
+ctx.fillRect(275 - 15, 320 - 103, 6, 6);
+ctx.fillRect(275 + 1, 320 - 103, 6, 6);
+ctx.fillStyle = '#000000';
+ctx.fillRect(275 - 10, 320 - 95, 20, 10);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(275 - 8, 320 - 85, 6, 5);
+// Opila Bird
+ctx.fillStyle = '#ffd700';
+ctx.fillRect(345 - 8, 320 - 20, 6, 20);
+ctx.fillRect(345 + 2, 320 - 20, 6, 20);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(345 - 15, 320 - 70, 30, 50);
+ctx.fillStyle = '#9b59b6';
+ctx.fillRect(345 - 25, 320 - 60, 12, 40);
+ctx.fillRect(345 + 13, 320 - 60, 12, 40);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(345 - 15, 320 - 100, 30, 30);
+ctx.fillStyle = '#9b59b6';
+ctx.fillRect(345 - 10, 320 - 115, 20, 15);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(345 - 15, 320 - 95, 10, 10);
+ctx.fillRect(345 + 5, 320 - 95, 10, 10);
+ctx.fillStyle = '#000000';
+ctx.fillRect(345 - 17, 320 - 93, 6, 6);
+ctx.fillRect(345 + 3, 320 - 93, 6, 6);
+ctx.fillStyle = '#ffd700';
+ctx.fillRect(345 + 10, 320 - 85, 30, 15);
+// Captain Fiddles
+ctx.fillStyle = '#7ab8d4';
+ctx.fillRect(415 - 35, 320 - 70, 18, 70);
+ctx.fillRect(415 + 17, 320 - 70, 18, 70);
+ctx.fillRect(415 - 20, 320 - 100, 40, 70);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(415 - 15, 320 - 85, 12, 12);
+ctx.fillRect(415 + 3, 320 - 85, 12, 12);
+ctx.fillStyle = '#000000';
+ctx.fillRect(415 - 17, 320 - 82, 6, 6);
+ctx.fillRect(415 + 1, 320 - 82, 6, 6);
+ctx.fillStyle = '#000000';
+ctx.fillRect(415 - 10, 320 - 65, 20, 12);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(415 - 12, 320 - 65, 4, 8);
+ctx.fillRect(415 + 8, 320 - 65, 4, 8);
+ctx.fillStyle = '#7ab8d4';
+ctx.fillRect(415 - 45, 320 - 70, 10, 50);
+ctx.fillRect(415 + 35, 320 - 70, 10, 50);
+ctx.fillRect(415 - 15, 320 - 30, 12, 30);
+ctx.fillRect(415 + 3, 320 - 30, 12, 30);
+// Stinger Flynn
+ctx.fillStyle = '#cc6600';
+ctx.fillRect(485 - 25, 320 - 100, 6, 120);
+ctx.fillRect(485 - 10, 320 - 100, 6, 120);
+ctx.fillRect(485 + 5, 320 - 100, 6, 120);
+ctx.fillRect(485 + 20, 320 - 100, 6, 120);
+ctx.fillStyle = '#ff8c00';
+ctx.fillRect(485 - 25, 320 - 160, 50, 60);
+ctx.fillRect(485 - 35, 320 - 110, 8, 25);
+ctx.fillRect(485 - 45, 320 - 135, 8, 35);
+ctx.fillRect(485 + 27, 320 - 110, 8, 25);
+ctx.fillRect(485 + 37, 320 - 135, 8, 35);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(485 - 15, 320 - 140, 30, 25);
+ctx.fillStyle = '#000000';
+ctx.fillRect(485 - 18, 320 - 135, 12, 12);
+// Title - CHANGED TO OMEO
+ctx.strokeStyle = 'black';
+ctx.lineWidth = 4;
+ctx.font = 'bold 24px monospace';
+ctx.textAlign = 'center';
+ctx.strokeText('WELCOME TO', 320, 60);
+ctx.fillStyle = '#ffffff';
+ctx.fillText('WELCOME TO', 320, 60);
+ctx.font = 'bold 56px monospace';
+const letters = ['O', 'M', 'E', 'O'];
+const colors = ['#2ecc71', '#e63946', '#7ab8d4', '#ff8c00'];
+let xPos = 320 - (letters.length * 32);
+ctx.strokeStyle = 'black';
+ctx.lineWidth = 5;
+for (let i = 0; i < letters.length; i++) {
+ctx.strokeText(letters[i], xPos, 120);
+ctx.fillStyle = colors[i];
+ctx.fillText(letters[i], xPos, 120);
+xPos += 64;
+}
+// Game status message at bottom
+ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+ctx.font = '14px monospace';
+ctx.textAlign = 'center';
+ctx.fillText(translation.gameStatus, 320, 470);
+}
+// Draw game scene (black and white room)
+function drawGameScene() {
+ctx.fillStyle = '#d0d0d0';
+ctx.fillRect(0, 0, 640, 280);
+ctx.fillStyle = '#9a9a9a';
+ctx.fillRect(0, 280, 640, 200);
+if (doorOpen) {
+ctx.fillStyle = '#e0e0e0';
+ctx.fillRect(250, 160, 140, 100);
+ctx.fillStyle = '#9a9a9a';
+ctx.fillRect(250, 260, 140, 20);
+ctx.fillStyle = '#777777';
+ctx.fillRect(295, 180, 50, 60);
+ctx.fillStyle = '#666666';
+ctx.fillRect(275, 180, 20, 90);
+ctx.fillRect(345, 180, 20, 90);
+ctx.fillStyle = '#555555';
+ctx.fillRect(295, 240, 12, 20);
+ctx.fillRect(333, 240, 12, 20);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(298, 200, 10, 10);
+ctx.fillRect(322, 200, 10, 10);
+ctx.fillStyle = '#000000';
+ctx.fillRect(298, 202, 5, 5);
+ctx.fillRect(322, 202, 5, 5);
+ctx.fillStyle = '#000000';
+ctx.fillRect(303, 220, 34, 10);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(301, 220, 4, 8);
+ctx.fillRect(333, 220, 4, 8);
+if (captainSmudged) {
+ctx.fillStyle = '#000000';
+ctx.beginPath();
+ctx.arc(301, 250, 5, 0, Math.PI * 2);
+ctx.fill();
+}
+} else {
+ctx.fillStyle = '#8a8a8a';
+ctx.fillRect(250, 160, 70, 120);
+ctx.fillRect(320, 160, 70, 120);
+ctx.fillStyle = '#555555';
+ctx.fillRect(315, 160, 10, 120);
+ctx.fillStyle = '#444444';
+ctx.fillRect(305, 210, 10, 20);
+ctx.fillRect(325, 210, 10, 20);
+}
+ctx.fillStyle = '#656565';
+ctx.fillRect(170, 300, 300, 180);
+ctx.fillStyle = '#505050';
+ctx.fillRect(180, 480, 20, 80);
+ctx.fillRect(440, 480, 20, 80);
+for (let i = 0; i < 6; i++) {
+let x = 190 + i * 50;
+ctx.fillStyle = '#444444';
+ctx.fillRect(x, 430, 30, 20);
+ctx.fillStyle = '#222222';
+ctx.fillRect(x + 2, 400, 26, 30);
+ctx.fillStyle = '#000000';
+ctx.fillRect(x + 5, 405, 20, 20);
+}
+}
+// Draw clock
+function drawClock(x, y, alpha) {
+ctx.globalAlpha = alpha;
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(clockScale, clockScale);
+ctx.translate(-x, -y);
+ctx.fillStyle = '#2ecc71';
+ctx.fillRect(x - 25, y - 25, 50, 50);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(x - 20, y - 22, 8, 7);
+ctx.fillRect(x + 12, y - 22, 8, 7);
+ctx.fillStyle = '#000000';
+ctx.fillRect(x - 18, y - 20, 4, 4);
+ctx.fillRect(x + 14, y - 20, 4, 4);
+ctx.fillStyle = '#000000';
+ctx.fillRect(x - 15, y - 15, 30, 30);
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 2 / clockScale;
+ctx.beginPath();
+ctx.moveTo(x, y);
+ctx.lineTo(x, y - 20);
+ctx.stroke();
+const offsets = hourHandOffsets[currentHour] || hourHandOffsets[3];
+ctx.beginPath();
+ctx.moveTo(x, y);
+ctx.lineTo(x + offsets.dx, y + offsets.dy);
+ctx.stroke();
+ctx.restore();
+ctx.globalAlpha = 1.0;
+}
+// Draw main game scene - ROOM 0 (Main Room)
+function drawRoom0() {
+const offsetX = backgroundOffsetX;
+ctx.fillStyle = '#b0b0b0';
+ctx.fillRect(-offsetX, 0, roomWidth, 320);
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(-offsetX, 320, roomWidth, 160);
+ctx.strokeStyle = '#654321';
+ctx.lineWidth = 2;
+for (let y = 330; y < 480; y += 15) {
+ctx.beginPath();
+ctx.moveTo(-offsetX, y);
+ctx.lineTo(-offsetX + roomWidth, y);
+ctx.stroke();
+}
+drawCharacterGroup(1000 - offsetX, 310, 1.2, true);
+// Blue table with keycard
+ctx.fillStyle = '#7ab8d4';
+ctx.fillRect(400 - offsetX, 260, 120, 40);
+ctx.fillRect(410 - offsetX, 300, 20, 180);
+ctx.fillRect(490 - offsetX, 300, 20, 180);
+// Computer on table
+ctx.fillStyle = '#444444';
+ctx.fillRect(430 - offsetX, 230, 60, 30);
+ctx.fillStyle = '#222222';
+ctx.fillRect(435 - offsetX, 190, 50, 40);
+ctx.fillStyle = '#000000';
+ctx.fillRect(440 - offsetX, 195, 40, 30);
+// Sign - CHANGED TO OMEO
+ctx.fillStyle = '#000000';
+ctx.font = 'bold 18px monospace';
+ctx.textAlign = 'center';
+const omeoLetters = ['O', 'M', 'E', 'O', "'S"];
+const omeoColors = ['#2ecc71', '#e63946', '#7ab8d4', '#ff8c00', '#000000'];
+let signX = 460 - offsetX;
+let signY = 170;
+ctx.strokeStyle = 'black';
+ctx.lineWidth = 3;
+for (let i = 0; i < omeoLetters.length; i++) {
+ctx.strokeText(omeoLetters[i], signX, signY);
+ctx.fillStyle = omeoColors[i];
+ctx.fillText(omeoLetters[i], signX, signY);
+signX += 22;
+}
+ctx.fillStyle = '#000000';
+ctx.font = 'bold 16px monospace';
+ctx.fillText('ACADEMY', 460 - offsetX, signY + 22);
+// FIRST TEST BUTTON
+const button1ScreenX = testButton1.roomX - offsetX;
+const button1ScreenY = testButton1.roomY;
+ctx.fillStyle = '#888888';
+ctx.fillRect(button1ScreenX - 20, button1ScreenY - 20, 40, 40);
+ctx.strokeStyle = testButton1.touched ? '#00ff00' : '#ff8800';
+ctx.lineWidth = 3;
+ctx.strokeRect(button1ScreenX - 20, button1ScreenY - 20, 40, 40);
+ctx.fillStyle = '#ff0000';
+ctx.beginPath();
+ctx.arc(button1ScreenX, button1ScreenY, 10, 0, Math.PI * 2);
+ctx.fill();
+// Keycard on table (if not collected)
+if (!keycard.collected) {
+const screenKeycardX = keycard.roomX - offsetX;
+const screenKeycardY = keycard.roomY;
+if (closestObject === keycard) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(screenKeycardX - 20, screenKeycardY - 15, 40, 30);
+}
+ctx.fillStyle = '#4169e1';
+ctx.fillRect(screenKeycardX - 15, screenKeycardY - 10, 30, 20);
+ctx.fillStyle = '#1e90ff';
+ctx.fillRect(screenKeycardX - 15, screenKeycardY + 5, 30, 5);
+ctx.fillStyle = '#000000';
+ctx.fillRect(screenKeycardX - 12, screenKeycardY - 7, 4, 4);
+ctx.fillRect(screenKeycardX - 7, screenKeycardY - 7, 4, 4);
+ctx.clearRect(screenKeycardX + 8, screenKeycardY - 10, 7, 7);
+}
+// Cafeteria doorway on the FAR LEFT
+ctx.fillStyle = '#000000';
+ctx.fillRect(50 - offsetX, 180, 100, 140);
+// Red sign above doorway
+ctx.fillStyle = '#ff0000';
+ctx.beginPath();
+ctx.arc(100 - offsetX, 150, 25, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#000000';
+ctx.lineWidth = 3;
+ctx.stroke();
+ctx.fillStyle = '#000000';
+ctx.font = 'bold 14px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('CAFETERIA', 100 - offsetX, 155);
+// BLACK DOORWAY BEHIND BLUE DOOR
+ctx.fillStyle = '#000000';
+ctx.fillRect(1500 - offsetX, 180, 120, 140);
+// Door opening animation - BLUE DOOR PANELS ON TOP
+const doorOffset = doorOpenProgress * 60;
+ctx.fillStyle = '#7ab8d4';
+ctx.fillRect(1500 - offsetX - doorOffset, 180, 60, 140);
+ctx.fillRect(1560 - offsetX + doorOffset, 180, 60, 140);
+ctx.fillStyle = '#444444';
+ctx.fillRect(1500 - offsetX - doorOffset + 45, 230, 10, 20);
+ctx.fillRect(1560 - offsetX + doorOffset + 5, 230, 10, 20);
+// Card reader
+const screenReaderX = cardReader.roomX - offsetX;
+const screenReaderY = cardReader.roomY;
+if (closestObject === cardReader && cardReader.state !== 'success') {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(screenReaderX - 20, screenReaderY - 40, 40, 70);
+}
+ctx.fillStyle = '#666666';
+ctx.fillRect(screenReaderX - 12, screenReaderY - 35, 24, 60);
+if (cardReader.state === 'error') {
+ctx.fillStyle = '#ff0000';
+} else if (cardReader.state === 'success') {
+ctx.fillStyle = '#00ff00';
+} else {
+ctx.fillStyle = '#1e90ff';
+}
+ctx.fillRect(screenReaderX - 10, screenReaderY - 30, 20, 12);
+// YELLOW DOOR - at far right of room
+ctx.fillStyle = '#000000';
+ctx.fillRect(1750 - offsetX, 180, 120, 140);
+// Yellow door panels
+const yellowDoorOffset = yellowDoorOpenProgress * 60;
+ctx.fillStyle = '#ffcc00';
+ctx.fillRect(1750 - offsetX - yellowDoorOffset, 180, 60, 140);
+ctx.fillRect(1810 - offsetX + yellowDoorOffset, 180, 60, 140);
+ctx.fillStyle = '#444444';
+ctx.fillRect(1750 - offsetX - yellowDoorOffset + 45, 230, 10, 20);
+ctx.fillRect(1810 - offsetX + yellowDoorOffset + 5, 230, 10, 20);
+// SECOND TEST BUTTON - above yellow door
+const button2ScreenX = testButton2.roomX - offsetX;
+const button2ScreenY = testButton2.roomY;
+ctx.fillStyle = '#888888';
+ctx.fillRect(button2ScreenX - 20, button2ScreenY - 20, 40, 40);
+if (!testButton2.active) {
+ctx.strokeStyle = '#555555';
+} else if (testButton2.touched) {
+ctx.strokeStyle = '#00ff00';
+} else {
+ctx.strokeStyle = '#ff8800';
+}
+ctx.lineWidth = 3;
+ctx.strokeRect(button2ScreenX - 20, button2ScreenY - 20, 40, 40);
+ctx.fillStyle = '#ff0000';
+ctx.beginPath();
+ctx.arc(button2ScreenX, button2ScreenY, 10, 0, Math.PI * 2);
+ctx.fill();
+// JUMBO JOSH MURAL
+const jumboX = 1950 - offsetX;
+const jumboY = 320;
+ctx.fillStyle = '#2ecc71';
+ctx.fillRect(jumboX - 20, jumboY - 40, 18, 40);
+ctx.fillRect(jumboX + 2, jumboY - 40, 18, 40);
+ctx.fillRect(jumboX - 35, jumboY - 140, 70, 100);
+ctx.fillRect(jumboX - 50, jumboY - 100, 20, 120);
+ctx.fillRect(jumboX + 30, jumboY - 100, 20, 120);
+ctx.fillRect(jumboX - 45, jumboY - 170, 90, 30);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(jumboX - 35, jumboY - 165, 18, 18);
+ctx.fillRect(jumboX + 17, jumboY - 165, 18, 18);
+ctx.fillStyle = '#000000';
+ctx.fillRect(jumboX - 23, jumboY - 160, 8, 8);
+ctx.fillRect(jumboX + 29, jumboY - 160, 8, 8);
+ctx.fillRect(jumboX - 35, jumboY - 145, 70, 8);
+ctx.fillRect(jumboX - 35, jumboY - 137, 70, 8);
+ctx.fillStyle = '#ffffff';
+for (let i = 0; i < 6; i++) {
+ctx.fillRect(jumboX - 30 + i * 10, jumboY - 145, 6, 6);
+ctx.fillRect(jumboX - 30 + i * 10, jumboY - 139, 6, 6);
+}
+// Speech bubble for Jumbo Josh
+const bubbleX = jumboX + 30;
+const bubbleY = jumboY - 130;
+const bubbleWidth = 220;
+const bubbleHeight = 90;
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(bubbleX + 10, bubbleY);
+ctx.lineTo(bubbleX + bubbleWidth - 10, bubbleY);
+ctx.quadraticCurveTo(bubbleX + bubbleWidth, bubbleY, bubbleX + bubbleWidth, bubbleY + 10);
+ctx.lineTo(bubbleX + bubbleWidth, bubbleY + bubbleHeight - 10);
+ctx.quadraticCurveTo(bubbleX + bubbleWidth, bubbleY + bubbleHeight, bubbleX + bubbleWidth - 10, bubbleY + bubbleHeight);
+ctx.lineTo(bubbleX + 10, bubbleY + bubbleHeight);
+ctx.quadraticCurveTo(bubbleX, bubbleY + bubbleHeight, bubbleX, bubbleY + bubbleHeight - 10);
+ctx.lineTo(bubbleX, bubbleY + 10);
+ctx.quadraticCurveTo(bubbleX, bubbleY, bubbleX + 10, bubbleY);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = '#000000';
+ctx.lineWidth = 2;
+ctx.stroke();
+ctx.fillStyle = '#000000';
+ctx.font = 'bold 12px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('Jumbo Josh Says!', bubbleX + bubbleWidth/2, bubbleY + 20);
+ctx.fillStyle = '#2ecc71';
+ctx.font = '10px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('Eat vegetables and fruits', bubbleX + bubbleWidth/2, bubbleY + 42);
+ctx.fillText('to become strong,', bubbleX + bubbleWidth/2, bubbleY + 56);
+ctx.fillText('LIKE ME!', bubbleX + bubbleWidth/2, bubbleY + 70);
+// Doorway interaction when doors are fully open
+if (doorOpenProgress >= 1) {
+const doorwayX = 1560 - offsetX;
+const doorwayY = 250;
+const doorwayDist = Math.sqrt((playerScreenX - doorwayX)**2 + (playerY - doorwayY)**2);
+const doorwayHighlight = doorwayDist < interactionRadius && closestObject === {type: 'doorway'};
+if (doorwayHighlight) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(1500 - offsetX, 180, 120, 140);
+}
+}
+// Cafeteria doorway highlight
+const cafeteriaDoorX = 100 - offsetX;
+const cafeteriaDoorY = 250;
+const cafeteriaDist = Math.sqrt((playerScreenX - cafeteriaDoorX)**2 + (playerY - cafeteriaDoorY)**2);
+const cafeteriaHighlight = cafeteriaDist < interactionRadius && closestObject === {type: 'cafeteria'};
+if (cafeteriaHighlight) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(50 - offsetX, 180, 100, 140);
+}
+// Corridor entrance highlight (when yellow door is open)
+if (yellowDoorOpenProgress >= 1) {
+const corridorEntranceX = 1810 - offsetX;
+const corridorEntranceY = 250;
+const corridorDist = Math.sqrt((playerScreenX - corridorEntranceX)**2 + (playerY - corridorEntranceY)**2);
+const corridorHighlight = corridorDist < interactionRadius && closestObject === {type: 'corridorEntrance'};
+if (corridorHighlight) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(1750 - offsetX, 180, 120, 140);
+}
+}
+// Draw drone if active and in this room
+if (droneActive && droneRoom === 0) {
+drawDrone(droneX - offsetX + droneFloatingOffset * droneFloatingDirection, droneY);
+}
+// Draw player
+drawPlayer(playerScreenX, playerY, isWalking, walkCycle, hasRemote);
+}
+// Draw storage room (dark room) - ROOM 1
+function drawRoom1() {
+const offsetX = backgroundOffsetX;
+ctx.fillStyle = '#3a3a3a';
+ctx.fillRect(-offsetX, 0, roomWidth, 320);
+ctx.fillStyle = '#2a1a0a';
+ctx.fillRect(-offsetX, 320, roomWidth, 160);
+ctx.strokeStyle = '#453525';
+ctx.lineWidth = 2;
+for (let y = 330; y < 480; y += 15) {
+ctx.beginPath();
+ctx.moveTo(-offsetX, y);
+ctx.lineTo(-offsetX + roomWidth, y);
+ctx.stroke();
+}
+// Black doorway on the left (to go back)
+ctx.fillStyle = '#000000';
+ctx.fillRect(200 - offsetX, 180, 120, 140);
+if (closestObject && closestObject.type === 'exit') {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(200 - offsetX, 180, 120, 140);
+}
+// Boxes on the right
+ctx.fillStyle = '#8b7355';
+ctx.fillRect(900 - offsetX, 280, 80, 80);
+ctx.fillRect(990 - offsetX, 280, 80, 80);
+ctx.fillRect(945 - offsetX, 200, 80, 80);
+// Lamp
+ctx.fillStyle = '#ffff00';
+ctx.beginPath();
+ctx.arc(980 - offsetX, 100, 15, 0, Math.PI * 2);
+ctx.fill();
+// Light beam
+ctx.fillStyle = 'rgba(255, 255, 100, 0.3)';
+ctx.beginPath();
+ctx.moveTo(980 - offsetX, 100);
+ctx.lineTo(980 - offsetX - 100, 350);
+ctx.lineTo(980 - offsetX + 100, 350);
+ctx.fill();
+ctx.fillStyle = 'rgba(255, 255, 100, 0.15)';
+ctx.beginPath();
+ctx.moveTo(980 - offsetX, 100);
+ctx.lineTo(980 - offsetX - 150, 400);
+ctx.lineTo(980 - offsetX + 150, 400);
+ctx.fill();
+// Quadcopter on top box (only if not active)
+if (!droneActive) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 6;
+ctx.beginPath();
+ctx.moveTo(955 - offsetX, 185);
+ctx.lineTo(1015 - offsetX, 185);
+ctx.stroke();
+ctx.strokeStyle = '#00ff00';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(955 - offsetX, 185);
+ctx.lineTo(1015 - offsetX, 185);
+ctx.stroke();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(985 - offsetX, 185, 8, 0, Math.PI * 2);
+ctx.fill();
+}
+// Remote control on bottom left box (if not collected)
+if (!remoteControl.collected) {
+const screenRemoteX = remoteControl.roomX - offsetX;
+const screenRemoteY = remoteControl.roomY;
+if (closestObject === remoteControl) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(screenRemoteX - 15, screenRemoteY - 35, 30, 50);
+}
+ctx.fillStyle = '#666666';
+ctx.fillRect(screenRemoteX - 10, screenRemoteY - 35, 20, 40);
+ctx.fillStyle = '#ff0000';
+ctx.beginPath();
+ctx.arc(screenRemoteX, screenRemoteY - 25, 6, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#ff0000';
+ctx.lineWidth = 1.5;
+ctx.beginPath();
+ctx.moveTo(screenRemoteX, screenRemoteY - 35);
+ctx.lineTo(screenRemoteX, screenRemoteY - 55);
+ctx.stroke();
+ctx.beginPath();
+ctx.arc(screenRemoteX, screenRemoteY - 55, 2, 0, Math.PI * 2);
+ctx.fill();
+}
+// Draw drone if active and in this room
+if (droneActive && droneRoom === 1) {
+drawDrone(droneX - offsetX + droneFloatingOffset * droneFloatingDirection, droneY);
+}
+// Draw player
+drawPlayer(playerScreenX, playerY, isWalking, walkCycle, hasRemote);
+}
+// Draw cafeteria room - ROOM 2
+function drawRoom2() {
+const offsetX = backgroundOffsetX;
+ctx.fillStyle = '#b0b0b0';
+ctx.fillRect(-offsetX, 0, roomWidth, 320);
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(-offsetX, 320, roomWidth, 160);
+ctx.strokeStyle = '#654321';
+ctx.lineWidth = 2;
+for (let y = 330; y < 480; y += 15) {
+ctx.beginPath();
+ctx.moveTo(-offsetX, y);
+ctx.lineTo(-offsetX + roomWidth, y);
+ctx.stroke();
+}
+// Tables
+ctx.fillStyle = '#2ecc71';
+ctx.fillRect(250 - offsetX, 260, 100, 40);
+ctx.fillRect(260 - offsetX, 300, 15, 100);
+ctx.fillRect(335 - offsetX, 300, 15, 100);
+ctx.fillStyle = '#3498db';
+ctx.fillRect(550 - offsetX, 260, 100, 40);
+ctx.fillRect(560 - offsetX, 300, 15, 100);
+ctx.fillRect(635 - offsetX, 300, 15, 100);
+ctx.fillStyle = '#e74c3c';
+ctx.fillRect(850 - offsetX, 260, 100, 40);
+ctx.fillRect(860 - offsetX, 300, 15, 100);
+ctx.fillRect(935 - offsetX, 300, 15, 100);
+// STINGER FLYNN MURAL
+const stingerX = 1100 - offsetX;
+const stingerY = 320;
+ctx.fillStyle = '#cc6600';
+ctx.fillRect(stingerX - 25, stingerY - 100, 6, 120);
+ctx.fillRect(stingerX - 10, stingerY - 100, 6, 120);
+ctx.fillRect(stingerX + 5, stingerY - 100, 6, 120);
+ctx.fillRect(stingerX + 20, stingerY - 100, 6, 120);
+ctx.fillStyle = '#ff8c00';
+ctx.fillRect(stingerX - 25, stingerY - 160, 50, 60);
+ctx.fillRect(stingerX - 35, stingerY - 110, 8, 25);
+ctx.fillRect(stingerX - 45, stingerY - 135, 8, 35);
+ctx.fillRect(stingerX + 27, stingerY - 110, 8, 25);
+ctx.fillRect(stingerX + 37, stingerY - 135, 8, 35);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(stingerX - 15, stingerY - 140, 30, 25);
+ctx.fillStyle = '#000000';
+ctx.fillRect(stingerX - 18, stingerY - 135, 12, 12);
+// Speech bubble for Stinger Flynn
+const bubbleX = stingerX - 270;
+const bubbleY = stingerY - 130;
+const bubbleWidth = 250;
+const bubbleHeight = 70;
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.moveTo(bubbleX + 10, bubbleY);
+ctx.lineTo(bubbleX + bubbleWidth - 10, bubbleY);
+ctx.quadraticCurveTo(bubbleX + bubbleWidth, bubbleY, bubbleX + bubbleWidth, bubbleY + 10);
+ctx.lineTo(bubbleX + bubbleWidth, bubbleY + bubbleHeight - 10);
+ctx.quadraticCurveTo(bubbleX + bubbleWidth, bubbleY + bubbleHeight, bubbleX + bubbleWidth - 10, bubbleY + bubbleHeight);
+ctx.lineTo(bubbleX + 10, bubbleY + bubbleHeight);
+ctx.quadraticCurveTo(bubbleX, bubbleY + bubbleHeight, bubbleX, bubbleY + bubbleHeight - 10);
+ctx.lineTo(bubbleX, bubbleY + 10);
+ctx.quadraticCurveTo(bubbleX, bubbleY, bubbleX + 10, bubbleY);
+ctx.closePath();
+ctx.fill();
+ctx.strokeStyle = '#000000';
+ctx.lineWidth = 2;
+ctx.stroke();
+ctx.fillStyle = '#000000';
+ctx.font = 'bold 12px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('Stinger Flynn Says!', bubbleX + bubbleWidth/2, bubbleY + 20);
+ctx.fillStyle = '#ff8c00';
+ctx.font = '10px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('Having many arms allows me to help', bubbleX + bubbleWidth/2, bubbleY + 42);
+ctx.fillText('a lot more people!', bubbleX + bubbleWidth/2, bubbleY + 56);
+// Batteries on tables (only if has remote)
+if (hasRemote) {
+for (let i = 0; i < 2; i++) {
+if (!batteries[i].collected) {
+const screenBatteryX = batteries[i].roomX - offsetX;
+const screenBatteryY = batteries[i].roomY;
+if (closestObject === batteries[i]) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(screenBatteryX - 15, screenBatteryY - 25, 30, 50);
+}
+ctx.fillStyle = '#666666';
+ctx.fillRect(screenBatteryX - 10, screenBatteryY - 20, 20, 35);
+ctx.fillStyle = '#2ecc71';
+ctx.fillRect(screenBatteryX - 12, screenBatteryY - 25, 24, 10);
+ctx.fillStyle = '#000000';
+ctx.fillRect(screenBatteryX - 8, screenBatteryY - 15, 16, 5);
+}
+}
+}
+// ONLY RIGHT DOORWAY (exit)
+ctx.fillStyle = '#000000';
+ctx.fillRect(1130 - offsetX, 180, 100, 140);
+if (closestObject && closestObject.type === 'exitRight') {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(1130 - offsetX, 180, 100, 140);
+}
+// Draw drone if active and in this room
+if (droneActive && droneRoom === 2) {
+drawDrone(droneX - offsetX + droneFloatingOffset * droneFloatingDirection, droneY);
+}
+// Draw player
+drawPlayer(playerScreenX, playerY, isWalking, walkCycle, hasRemote);
+}
+// Draw corridor room - ROOM 3
+function drawRoom3() {
+const offsetX = backgroundOffsetX;
+ctx.fillStyle = '#b0b0b0';
+ctx.fillRect(-offsetX, 0, roomWidth, 320);
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(-offsetX, 320, roomWidth, 160);
+ctx.strokeStyle = '#654321';
+ctx.lineWidth = 2;
+for (let y = 330; y < 480; y += 15) {
+ctx.beginPath();
+ctx.moveTo(-offsetX, y);
+ctx.lineTo(-offsetX + roomWidth, y);
+ctx.stroke();
+}
+// Glass wall on the right side
+ctx.fillStyle = 'rgba(173, 216, 230, 0.3)';
+ctx.fillRect(1000 - offsetX, 0, 1000, 300);
+ctx.strokeStyle = '#87ceeb';
+ctx.lineWidth = 2;
+for (let x = 1000; x <= 2000; x += 100) {
+ctx.beginPath();
+ctx.moveTo(x - offsetX, 0);
+ctx.lineTo(x - offsetX, 300);
+ctx.stroke();
+}
+for (let y = 50; y <= 250; y += 50) {
+ctx.beginPath();
+ctx.moveTo(1000 - offsetX, y);
+ctx.lineTo(2000 - offsetX, y);
+ctx.stroke();
+}
+// Card reader on the glass wall at x=2000
+const screenReaderX = corridorCardReader.roomX - offsetX;
+const screenReaderY = corridorCardReader.roomY;
+if (closestObject === corridorCardReader && corridorCardReader.state !== 'success') {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(screenReaderX - 20, screenReaderY - 40, 40, 70);
+}
+ctx.fillStyle = '#666666';
+ctx.fillRect(screenReaderX - 12, screenReaderY - 35, 24, 60);
+if (corridorCardReader.state === 'error') {
+ctx.fillStyle = '#ff0000';
+} else if (corridorCardReader.state === 'success') {
+ctx.fillStyle = '#00ff00';
+} else {
+ctx.fillStyle = '#1e90ff';
+}
+ctx.fillRect(screenReaderX - 10, screenReaderY - 30, 20, 12);
+// Doorway to the right of card reader
+if (corridorDoorOpen) {
+ctx.fillStyle = '#a9a9a9';
+} else {
+ctx.fillStyle = '#000000';
+}
+ctx.fillRect(2100 - offsetX, 180, 120, 140);
+// Exit doorway on the left (back to main room)
+ctx.fillStyle = '#000000';
+ctx.fillRect(50 - offsetX, 180, 100, 140);
+if (closestObject && closestObject.type === 'exitCorridor') {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(50 - offsetX, 180, 100, 140);
+}
+// Draw drone if active and in this room
+if (droneActive && droneRoom === 3) {
+drawDrone(droneX - offsetX + droneFloatingOffset * droneFloatingDirection, droneY);
+}
+// Draw player
+drawPlayer(playerScreenX, playerY, isWalking, walkCycle, hasRemote);
+}
+// Draw nature room - ROOM 4
+function drawRoom4() {
+const offsetX = backgroundOffsetX;
+// Sky background
+ctx.fillStyle = '#87ceeb';
+ctx.fillRect(-offsetX, 0, roomWidth, 280);
+// Draw clouds on sky
+ctx.fillStyle = '#ffffff';
+for (let i = 0; i < 10; i++) {
+const cloudX = 200 + i * 300 - offsetX;
+const cloudY = 50 + Math.sin(i) * 30;
+ctx.beginPath();
+ctx.arc(cloudX, cloudY, 25, 0, Math.PI * 2);
+ctx.arc(cloudX + 20, cloudY - 10, 20, 0, Math.PI * 2);
+ctx.arc(cloudX + 40, cloudY, 25, 0, Math.PI * 2);
+ctx.arc(cloudX + 20, cloudY + 10, 20, 0, Math.PI * 2);
+ctx.fill();
+}
+// Grass floor
+ctx.fillStyle = '#228b22';
+ctx.fillRect(-offsetX, 280, roomWidth, 200);
+// Draw trees (leafless)
+ctx.strokeStyle = '#8b4513';
+ctx.lineWidth = 4;
+for (let i = 0; i < 8; i++) {
+const treeX = 300 + i * 400 - offsetX;
+const treeY = 350;
+ctx.beginPath();
+ctx.moveTo(treeX, treeY);
+ctx.lineTo(treeX, treeY + 80);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(treeX - 30, treeY + 20);
+ctx.lineTo(treeX + 30, treeY + 20);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(treeX - 20, treeY + 40);
+ctx.lineTo(treeX + 20, treeY + 40);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(treeX - 15, treeY + 60);
+ctx.lineTo(treeX + 15, treeY + 60);
+ctx.stroke();
+}
+// Draw swings
+ctx.strokeStyle = '#000000';
+ctx.lineWidth = 3;
+ctx.beginPath();
+ctx.moveTo(500 - offsetX, 200);
+ctx.lineTo(500 - offsetX, 300);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(600 - offsetX, 200);
+ctx.lineTo(600 - offsetX, 300);
+ctx.stroke();
+ctx.beginPath();
+ctx.moveTo(500 - offsetX, 200);
+ctx.lineTo(600 - offsetX, 200);
+ctx.stroke();
+ctx.fillStyle = '#ff0000';
+ctx.fillRect(520 - offsetX, 300, 60, 20);
+// Draw red boat
+ctx.fillStyle = '#ff0000';
+ctx.beginPath();
+ctx.moveTo(800 - offsetX, 320);
+ctx.lineTo(850 - offsetX, 300);
+ctx.lineTo(900 - offsetX, 320);
+ctx.lineTo(900 - offsetX, 350);
+ctx.lineTo(800 - offsetX, 350);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(840 - offsetX, 290, 20, 20);
+// Draw wooden playground
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(1100 - offsetX, 250, 100, 150);
+ctx.fillStyle = '#a0522d';
+ctx.fillRect(1120 - offsetX, 230, 60, 20);
+ctx.fillRect(1130 - offsetX, 210, 40, 20);
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(1140 - offsetX, 190, 20, 20);
+// Draw lying log
+ctx.fillStyle = '#8b4513';
+ctx.beginPath();
+ctx.ellipse(1400 - offsetX, 330, 60, 20, 0, 0, Math.PI * 2);
+ctx.fill();
+// Draw "BALL PIT CLOSED" sign
+ctx.fillStyle = '#808080';
+ctx.fillRect(2800 - offsetX, 250, 80, 60);
+ctx.fillStyle = '#000000';
+ctx.fillRect(2835 - offsetX, 310, 10, 100);
+ctx.fillStyle = '#ffffff';
+ctx.font = 'bold 10px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('BALL PIT', 2840 - offsetX, 270);
+ctx.fillText('CLOSED', 2840 - offsetX, 285);
+// Draw boarded-up passage
+ctx.fillStyle = '#000000';
+ctx.fillRect(2900 - offsetX, 180, 120, 140);
+ctx.fillStyle = '#8b4513';
+ctx.fillRect(2890 - offsetX, 200, 140, 15);
+ctx.fillRect(2890 - offsetX, 240, 140, 15);
+ctx.fillRect(2890 - offsetX, 280, 140, 15);
+// Draw purple carpet for Opila Bird
+ctx.fillStyle = '#800080';
+ctx.fillRect(3100 - offsetX, 280, 200, 120);
+// Draw Opila Bird
+if (opilaBird) {
+const birdX = opilaBird.roomX - offsetX;
+const birdY = opilaBird.roomY;
+const scale = 2;
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(birdX - 15*scale, birdY - 50*scale, 30*scale, 50*scale);
+ctx.fillRect(birdX - 10*scale, birdY - 70*scale, 20*scale, 20*scale);
+ctx.fillStyle = '#ff8800';
+ctx.fillRect(birdX - 8*scale, birdY - 65*scale, 6*scale, 6*scale);
+ctx.fillRect(birdX + 2*scale, birdY - 65*scale, 6*scale, 6*scale);
+ctx.fillStyle = '#000000';
+ctx.fillRect(birdX - 6*scale, birdY - 63*scale, 2*scale, 2*scale);
+ctx.fillRect(birdX + 4*scale, birdY - 63*scale, 2*scale, 2*scale);
+ctx.fillStyle = '#ffd700';
+ctx.beginPath();
+ctx.moveTo(birdX - 10*scale, birdY - 60*scale);
+ctx.lineTo(birdX - 5*scale, birdY - 65*scale);
+ctx.lineTo(birdX - 5*scale, birdY - 55*scale);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#9b59b6';
+ctx.fillRect(birdX - 25*scale, birdY - 40*scale, 10*scale, 30*scale);
+ctx.fillRect(birdX + 15*scale, birdY - 40*scale, 10*scale, 30*scale);
+ctx.fillRect(birdX - 10*scale, birdY, 20*scale, 20*scale);
+}
+// Draw mission sign on wall behind Opila Bird
+ctx.fillStyle = '#ffff00';
+ctx.fillRect(3150 - offsetX, 80, 200, 100);
+ctx.fillStyle = '#000000';
+ctx.fillRect(3160 - offsetX, 90, 180, 80);
+ctx.fillStyle = '#ff0000';
+ctx.font = 'bold 12px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('!! Opila Bird\'s Mission !!', 3250 - offsetX, 110);
+ctx.fillStyle = '#ffffff';
+ctx.font = '9px monospace';
+ctx.textAlign = 'center';
+ctx.fillText('Opila Bird is', 3250 - offsetX, 128);
+ctx.fillText('unbelievably hungry!', 3250 - offsetX, 140);
+ctx.fillText('Feed it 6 eggs and', 3250 - offsetX, 152);
+ctx.fillText('get your prize!', 3250 - offsetX, 164);
+// Exit doorway on the left
+ctx.fillStyle = '#000000';
+ctx.fillRect(50 - offsetX, 180, 100, 140);
+if (closestObject && closestObject.type === 'exitNature') {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 3;
+ctx.strokeRect(50 - offsetX, 180, 100, 140);
+}
+// Draw drone if active and in this room
+if (droneActive && droneRoom === 4) {
+drawDrone(droneX - offsetX + droneFloatingOffset * droneFloatingDirection, droneY);
+}
+// Draw player
+drawPlayer(playerScreenX, playerY, isWalking, walkCycle, hasRemote);
+}
+// Draw drone
+function drawDrone(x, y) {
+ctx.strokeStyle = '#ffffff';
+ctx.lineWidth = 6;
+ctx.beginPath();
+ctx.moveTo(x - 30, y);
+ctx.lineTo(x + 30, y);
+ctx.stroke();
+ctx.strokeStyle = '#00ff00';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(x - 30, y);
+ctx.lineTo(x + 30, y);
+ctx.stroke();
+ctx.fillStyle = '#ffffff';
+ctx.beginPath();
+ctx.arc(x, y, 10, 0, Math.PI * 2);
+ctx.fill();
+}
+// Draw player with animation
+function drawPlayer(x, y, isWalking, cycle, hasRemote) {
+let legOffset = isWalking ? Math.sin(cycle * Math.PI * 2) * 8 : 0;
+let armOffset = isWalking ? Math.sin(cycle * Math.PI * 2) * 12 : 0;
+ctx.fillStyle = '#ffcc00';
+ctx.fillRect(x - 25, y - 70, 50, 70);
+ctx.fillRect(x - 35, y - 100, 70, 30);
+ctx.fillStyle = '#000000';
+ctx.fillRect(x - 30, y - 95, 12, 12);
+ctx.fillRect(x + 8, y - 95, 12, 12);
+ctx.fillRect(x - 15, y - 85, 30, 5);
+ctx.fillStyle = '#ffcc00';
+ctx.fillRect(x - 25, y, 15, 30 + legOffset);
+ctx.fillRect(x + 10, y, 15, 30 - legOffset);
+ctx.fillRect(x - 45, y - 60 + armOffset, 20, 50);
+if (hasRemote) {
+ctx.fillRect(x + 25, y - 60 - armOffset, 20, 50);
+ctx.fillStyle = '#666666';
+ctx.fillRect(x + 40, y - 30, 15, 30);
+ctx.fillStyle = '#ff0000';
+ctx.beginPath();
+ctx.arc(x + 47, y - 20, 4, 0, Math.PI * 2);
+ctx.fill();
+ctx.strokeStyle = '#ff0000';
+ctx.lineWidth = 1;
+ctx.beginPath();
+ctx.moveTo(x + 47, y - 30);
+ctx.lineTo(x + 47, y - 40);
+ctx.stroke();
+} else {
+ctx.fillRect(x + 25, y - 60 - armOffset, 20, 50);
+}
+}
+// Draw character group
+function drawCharacterGroup(x, y, scale, grayscale) {
+ctx.save();
+ctx.translate(x, y);
+ctx.scale(scale, scale);
+if (grayscale) ctx.filter = 'grayscale(100%)';
+// Jumbo Josh
+ctx.fillStyle = '#2ecc71';
+ctx.fillRect(-180 - 20, -40, 18, 40);
+ctx.fillRect(-180 + 2, -40, 18, 40);
+ctx.fillRect(-180 - 35, -140, 70, 100);
+ctx.fillRect(-180 - 50, -100, 20, 120);
+ctx.fillRect(-180 + 30, -100, 20, 120);
+ctx.fillRect(-180 - 45, -170, 90, 30);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(-180 - 35, -165, 18, 18);
+ctx.fillRect(-180 + 17, -165, 18, 18);
+ctx.fillStyle = '#000000';
+ctx.fillRect(-180 - 23, -160, 8, 8);
+ctx.fillRect(-180 + 29, -160, 8, 8);
+ctx.fillRect(-180 - 35, -145, 70, 8);
+ctx.fillRect(-180 - 35, -137, 70, 8);
+ctx.fillStyle = '#ffffff';
+for (let i = 0; i < 6; i++) {
+ctx.fillRect(-180 - 30 + i * 10, -145, 6, 6);
+ctx.fillRect(-180 - 30 + i * 10, -139, 6, 6);
+}
+// Banbalina
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(-110 - 12, -40, 8, 40);
+ctx.fillRect(-110 + 4, -40, 8, 40);
+ctx.fillRect(-110 - 10, -80, 20, 40);
+ctx.fillRect(-110 - 20, -70, 8, 30);
+ctx.fillRect(-110 + 12, -70, 8, 30);
+ctx.fillRect(-110 - 15, -110, 30, 30);
+ctx.fillRect(-110 - 12, -125, 6, 18);
+ctx.fillRect(-110 + 6, -125, 6, 18);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(-110 - 17, -120, 10, 5);
+ctx.fillRect(-110 - 17, -115, 10, 5);
+ctx.fillStyle = '#ff69b4';
+ctx.fillRect(-110 - 14, -117, 4, 4);
+ctx.fillStyle = '#000000';
+ctx.fillRect(-110 - 14, -106, 10, 10);
+ctx.fillRect(-110 + 4, -106, 10, 10);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(-110 - 13, -105, 8, 8);
+ctx.fillRect(-110 + 5, -105, 8, 8);
+ctx.fillStyle = '#000000';
+ctx.fillRect(-110 - 10, -103, 6, 6);
+ctx.fillRect(-110 + 8, -103, 6, 6);
+ctx.fillStyle = '#000000';
+ctx.fillRect(-110 - 8, -95, 16, 8);
+// Banban
+ctx.fillStyle = '#e63946';
+ctx.fillRect(-40 - 12, -40, 8, 40);
+ctx.fillRect(-40 + 4, -40, 8, 40);
+ctx.fillRect(-40 - 10, -80, 20, 40);
+ctx.fillRect(-40 - 20, -70, 8, 30);
+ctx.fillRect(-40 + 12, -70, 8, 30);
+ctx.fillRect(-40 - 15, -110, 30, 30);
+ctx.fillStyle = '#ff0000';
+ctx.fillRect(-40 - 12, -130, 6, 7);
+ctx.fillStyle = '#ffff00';
+ctx.fillRect(-40 - 12, -123, 6, 7);
+ctx.fillStyle = '#00ff00';
+ctx.fillRect(-40 - 12, -116, 6, 7);
+ctx.fillStyle = '#0000ff';
+ctx.fillRect(-40 + 6, -130, 6, 7);
+ctx.fillStyle = '#ff00ff';
+ctx.fillRect(-40 + 6, -123, 6, 7);
+ctx.fillStyle = '#ffa500';
+ctx.fillRect(-40 + 6, -116, 6, 7);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(-40 - 13, -105, 10, 10);
+ctx.fillRect(-40 + 3, -105, 10, 10);
+ctx.fillStyle = '#000000';
+ctx.fillRect(-40 - 15, -103, 6, 6);
+ctx.fillRect(-40 + 1, -103, 6, 6);
+ctx.fillStyle = '#000000';
+ctx.fillRect(-40 - 10, -95, 20, 10);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(-40 - 8, -85, 6, 5);
+// Opila Bird
+ctx.fillStyle = '#ffd700';
+ctx.fillRect(30 - 8, -20, 6, 20);
+ctx.fillRect(30 + 2, -20, 6, 20);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(30 - 15, -70, 30, 50);
+ctx.fillStyle = '#9b59b6';
+ctx.fillRect(30 - 25, -60, 12, 40);
+ctx.fillRect(30 + 13, -60, 12, 40);
+ctx.fillStyle = '#ffc0cb';
+ctx.fillRect(30 - 15, -100, 30, 30);
+ctx.fillStyle = '#9b59b6';
+ctx.fillRect(30 - 10, -115, 20, 15);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(30 - 15, -95, 10, 10);
+ctx.fillRect(30 + 5, -95, 10, 10);
+ctx.fillStyle = '#000000';
+ctx.fillRect(30 - 17, -93, 6, 6);
+ctx.fillRect(30 + 3, -93, 6, 6);
+ctx.fillStyle = '#ffd700';
+ctx.fillRect(30 + 10, -85, 30, 15);
+// Captain Fiddles
+ctx.fillStyle = '#7ab8d4';
+ctx.fillRect(100 - 35, -70, 18, 70);
+ctx.fillRect(100 + 17, -70, 18, 70);
+ctx.fillRect(100 - 20, -100, 40, 70);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(100 - 15, -85, 12, 12);
+ctx.fillRect(100 + 3, -85, 12, 12);
+ctx.fillStyle = '#000000';
+ctx.fillRect(100 - 17, -82, 6, 6);
+ctx.fillRect(100 + 1, -82, 6, 6);
+ctx.fillStyle = '#000000';
+ctx.fillRect(100 - 10, -65, 20, 12);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(100 - 12, -65, 4, 8);
+ctx.fillRect(100 + 8, -65, 4, 8);
+ctx.fillStyle = '#7ab8d4';
+ctx.fillRect(100 - 45, -70, 10, 50);
+ctx.fillRect(100 + 35, -70, 10, 50);
+ctx.fillRect(100 - 15, -30, 12, 30);
+ctx.fillRect(100 + 3, -30, 12, 30);
+// Stinger Flynn
+ctx.fillStyle = '#cc6600';
+ctx.fillRect(170 - 25, -100, 6, 120);
+ctx.fillRect(170 - 10, -100, 6, 120);
+ctx.fillRect(170 + 5, -100, 6, 120);
+ctx.fillRect(170 + 20, -100, 6, 120);
+ctx.fillStyle = '#ff8c00';
+ctx.fillRect(170 - 25, -160, 50, 60);
+ctx.fillRect(170 - 35, -110, 8, 25);
+ctx.fillRect(170 - 45, -135, 8, 35);
+ctx.fillRect(170 + 27, -110, 8, 25);
+ctx.fillRect(170 + 37, -135, 8, 35);
+ctx.fillStyle = '#ffffff';
+ctx.fillRect(170 - 15, -140, 30, 25);
+ctx.fillStyle = '#000000';
+ctx.fillRect(170 - 18, -135, 12, 12);
+ctx.restore();
+}
+// Draw notification item (keycard)
+function drawNotificationKeycard() {
+itemCtx.clearRect(0, 0, 40, 30);
+itemCtx.fillStyle = '#ffffff';
+itemCtx.fillRect(5, 5, 30, 20);
+itemCtx.fillStyle = '#1e90ff';
+itemCtx.fillRect(5, 18, 30, 4);
+itemCtx.fillStyle = '#000000';
+itemCtx.fillRect(7, 7, 3, 3);
+itemCtx.fillRect(12, 7, 3, 3);
+itemCtx.clearRect(30, 5, 5, 5);
+}
+// Draw notification item (remote)
+function drawNotificationRemote() {
+itemCtx.clearRect(0, 0, 40, 30);
+itemCtx.fillStyle = '#666666';
+itemCtx.fillRect(10, 2, 20, 26);
+itemCtx.fillStyle = '#ff0000';
+itemCtx.beginPath();
+itemCtx.arc(20, 12, 4, 0, Math.PI * 2);
+itemCtx.fill();
+itemCtx.strokeStyle = '#ff0000';
+itemCtx.lineWidth = 1;
+itemCtx.beginPath();
+itemCtx.moveTo(20, 2);
+itemCtx.lineTo(20, -3);
+itemCtx.stroke();
+}
+// Draw notification item (battery)
+function drawNotificationBattery() {
+itemCtx.clearRect(0, 0, 40, 30);
+itemCtx.fillStyle = '#666666';
+itemCtx.fillRect(10, 5, 20, 20);
+itemCtx.fillStyle = '#2ecc71';
+itemCtx.fillRect(8, 0, 24, 8);
+itemCtx.fillStyle = '#000000';
+itemCtx.fillRect(12, 10, 16, 5);
+}
+// Draw inventory keycard
+function drawInventoryKeycard(canvas) {
+const invCtx = canvas.getContext('2d');
+invCtx.clearRect(0, 0, 50, 40);
+invCtx.fillStyle = '#4169e1';
+invCtx.fillRect(5, 5, 40, 25);
+invCtx.fillStyle = '#1e90ff';
+invCtx.fillRect(5, 25, 40, 5);
+invCtx.fillStyle = '#000000';
+invCtx.fillRect(10, 10, 5, 5);
+invCtx.fillRect(18, 10, 5, 5);
+invCtx.clearRect(40, 5, 5, 5);
+}
+// Draw inventory remote
+function drawInventoryRemote(canvas) {
+const invCtx = canvas.getContext('2d');
+invCtx.clearRect(0, 0, 50, 40);
+invCtx.fillStyle = '#666666';
+invCtx.fillRect(15, 5, 20, 30);
+invCtx.fillStyle = '#ff0000';
+invCtx.beginPath();
+invCtx.arc(25, 15, 5, 0, Math.PI * 2);
+invCtx.fill();
+invCtx.strokeStyle = '#ff0000';
+invCtx.lineWidth = 1.5;
+invCtx.beginPath();
+invCtx.moveTo(25, 5);
+invCtx.lineTo(25, 0);
+invCtx.stroke();
+}
+// Draw inventory battery
+function drawInventoryBattery(canvas) {
+const invCtx = canvas.getContext('2d');
+invCtx.clearRect(0, 0, 50, 40);
+invCtx.fillStyle = '#666666';
+invCtx.fillRect(15, 10, 20, 20);
+invCtx.fillStyle = '#2ecc71';
+invCtx.fillRect(13, 5, 24, 8);
+invCtx.fillStyle = '#000000';
+invCtx.fillRect(17, 15, 16, 5);
+}
+// Draw drone control icons
+function drawDroneIcons() {
+// Teleport icon
+teleportIconCtx.clearRect(0, 0, 45, 45);
+teleportIconCtx.fillStyle = '#ffffff';
+teleportIconCtx.fillRect(12, 12, 21, 26);
+teleportIconCtx.clearRect(17, 17, 11, 11);
+teleportIconCtx.strokeStyle = '#ffffff';
+teleportIconCtx.lineWidth = 3;
+teleportIconCtx.beginPath();
+teleportIconCtx.moveTo(40, 5);
+teleportIconCtx.lineTo(28, 17);
+teleportIconCtx.stroke();
+teleportIconCtx.beginPath();
+teleportIconCtx.moveTo(40, 5);
+teleportIconCtx.lineTo(35, 5);
+teleportIconCtx.lineTo(40, 10);
+teleportIconCtx.closePath();
+teleportIconCtx.fill();
+// Move icon
+moveIconCtx.clearRect(0, 0, 45, 45);
+moveIconCtx.fillStyle = '#ffffff';
+moveIconCtx.fillRect(12, 12, 21, 26);
+moveIconCtx.clearRect(17, 17, 11, 11);
+moveIconCtx.strokeStyle = '#ffffff';
+moveIconCtx.lineWidth = 3;
+moveIconCtx.beginPath();
+moveIconCtx.moveTo(5, 40);
+moveIconCtx.lineTo(17, 28);
+moveIconCtx.stroke();
+moveIconCtx.beginPath();
+moveIconCtx.moveTo(5, 40);
+moveIconCtx.lineTo(5, 35);
+moveIconCtx.lineTo(10, 40);
+moveIconCtx.closePath();
+moveIconCtx.fill();
+}
+// Draw teleport effect
+function drawTeleportEffect() {
+if (!teleportEffectActive) return;
+const elapsed = Date.now() - teleportEffectStartTime;
+const progress = elapsed / TELEPORT_EFFECT_DURATION;
+if (progress >= 1) {
+teleportEffectActive = false;
+return;
+}
+const handX = playerScreenX + 35;
+const handY = playerY - 30;
+ctx.strokeStyle = `rgba(255, 255, 0, ${0.8 - progress * 0.5})`;
+ctx.lineWidth = 3;
+for (let i = 0; i < 3; i++) {
+const radius = (progress + i * 0.3) * 120;
+const alpha = (0.9 - i * 0.3) * (1 - progress);
+if (alpha <= 0) continue;
+ctx.strokeStyle = `rgba(255, 255, 0, ${alpha})`;
+ctx.beginPath();
+ctx.arc(handX, handY, radius, 0, Math.PI * 2);
+ctx.stroke();
+}
+}
+// Draw top notification
+function drawTopNotification() {
+if (!topNotificationText || topNotificationAlpha <= 0) return;
+const padding = 10;
+const fontSize = 16;
+ctx.font = `bold ${fontSize}px 'Courier New', monospace`;
+ctx.textAlign = 'center';
+const maxWidth = canvas.width - 40;
+let words = topNotificationText.split(' ');
+let lines = [];
+let currentLine = '';
+for (let word of words) {
+let testLine = currentLine + word + ' ';
+let testWidth = ctx.measureText(testLine).width;
+if (testWidth > maxWidth && currentLine !== '') {
+lines.push(currentLine);
+currentLine = word + ' ';
+} else {
+currentLine = testLine;
+}
+}
+lines.push(currentLine);
+const lineHeight = fontSize * 1.4;
+const boxHeight = lines.length * lineHeight + padding * 1.5;
+const boxWidth = maxWidth;
+const boxX = (canvas.width - boxWidth) / 2;
+const boxY = 70;
+ctx.fillStyle = `rgba(0, 0, 0, ${topNotificationAlpha * 0.8})`;
+ctx.beginPath();
+ctx.moveTo(boxX + 10, boxY);
+ctx.lineTo(boxX + boxWidth - 10, boxY);
+ctx.quadraticCurveTo(boxX + boxWidth, boxY, boxX + boxWidth, boxY + 10);
+ctx.lineTo(boxX + boxWidth, boxY + boxHeight - 10);
+ctx.quadraticCurveTo(boxX + boxWidth, boxY + boxHeight, boxX + boxWidth - 10, boxY + boxHeight);
+ctx.lineTo(boxX + 10, boxY + boxHeight);
+ctx.quadraticCurveTo(boxX, boxY + boxHeight, boxX, boxY + boxHeight - 10);
+ctx.lineTo(boxX, boxY + 10);
+ctx.quadraticCurveTo(boxX, boxY, boxX + 10, boxY);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = `rgba(255, 255, 255, ${topNotificationAlpha})`;
+lines.forEach((line, i) => {
+ctx.fillText(line.trim(), canvas.width / 2, boxY + padding + fontSize * 0.8 + i * lineHeight);
+});
+}
+// Draw drone move hint
+function drawDroneMoveHint() {
+if (!droneMoveHintVisible) return;
+const padding = 10;
+const fontSize = 16;
+ctx.font = `bold ${fontSize}px 'Courier New', monospace`;
+ctx.textAlign = 'center';
+const text = translation.droneMoveHint;
+const maxWidth = canvas.width - 40;
+let words = text.split(' ');
+let lines = [];
+let currentLine = '';
+for (let word of words) {
+let testLine = currentLine + word + ' ';
+let testWidth = ctx.measureText(testLine).width;
+if (testWidth > maxWidth && currentLine !== '') {
+lines.push(currentLine);
+currentLine = word + ' ';
+} else {
+currentLine = testLine;
+}
+}
+lines.push(currentLine);
+const lineHeight = fontSize * 1.4;
+const boxHeight = lines.length * lineHeight + padding * 1.5;
+const boxWidth = maxWidth;
+const boxX = (canvas.width - boxWidth) / 2;
+const boxY = 120;
+ctx.fillStyle = `rgba(0, 0, 0, 0.85)`;
+ctx.beginPath();
+ctx.moveTo(boxX + 10, boxY);
+ctx.lineTo(boxX + boxWidth - 10, boxY);
+ctx.quadraticCurveTo(boxX + boxWidth, boxY, boxX + boxWidth, boxY + 10);
+ctx.lineTo(boxX + boxWidth, boxY + boxHeight - 10);
+ctx.quadraticCurveTo(boxX + boxWidth, boxY + boxHeight, boxX + boxWidth - 10, boxY + boxHeight);
+ctx.lineTo(boxX + 10, boxY + boxHeight);
+ctx.quadraticCurveTo(boxX, boxY + boxHeight, boxX, boxY + boxHeight - 10);
+ctx.lineTo(boxX, boxY + 10);
+ctx.quadraticCurveTo(boxX, boxY, boxX + 10, boxY);
+ctx.closePath();
+ctx.fill();
+ctx.fillStyle = '#ffffff';
+lines.forEach((line, i) => {
+ctx.fillText(line.trim(), canvas.width / 2, boxY + padding + fontSize * 0.8 + i * lineHeight);
+});
+}
+// Update inventory display
+function updateInventoryDisplay() {
+inventoryContent.innerHTML = '';
+if (hasBlueKeycard || hasRemote || batteriesCollected > 0) {
+if (hasBlueKeycard) {
+const itemDiv = document.createElement('div');
+itemDiv.className = 'inventory-item';
+const itemCanvas = document.createElement('canvas');
+itemCanvas.width = 50;
+itemCanvas.height = 40;
+drawInventoryKeycard(itemCanvas);
+const nameDiv = document.createElement('div');
+nameDiv.className = 'inventory-item-name';
+nameDiv.textContent = translation.keycard;
+itemDiv.appendChild(itemCanvas);
+itemDiv.appendChild(nameDiv);
+inventoryContent.appendChild(itemDiv);
+}
+if (hasRemote) {
+const itemDiv = document.createElement('div');
+itemDiv.className = 'inventory-item';
+const itemCanvas = document.createElement('canvas');
+itemCanvas.width = 50;
+itemCanvas.height = 40;
+drawInventoryRemote(itemCanvas);
+const nameDiv = document.createElement('div');
+nameDiv.className = 'inventory-item-name';
+nameDiv.textContent = translation.remote;
+itemDiv.appendChild(itemCanvas);
+itemDiv.appendChild(nameDiv);
+inventoryContent.appendChild(itemDiv);
+}
+if (batteriesCollected > 0) {
+const itemDiv = document.createElement('div');
+itemDiv.className = 'inventory-item';
+const itemCanvas = document.createElement('canvas');
+itemCanvas.width = 50;
+itemCanvas.height = 40;
+drawInventoryBattery(itemCanvas);
+const nameDiv = document.createElement('div');
+nameDiv.className = 'inventory-item-name';
+nameDiv.textContent = `${translation.batteries} x${batteriesCollected}`;
+itemDiv.appendChild(itemCanvas);
+itemDiv.appendChild(nameDiv);
+inventoryContent.appendChild(itemDiv);
+}
+} else {
+inventoryContent.textContent = translation.emptyInventory;
+inventoryContent.style.display = 'flex';
+inventoryContent.style.alignItems = 'center';
+inventoryContent.style.justifyContent = 'center';
+}
+}
+// Show notification from queue
+function showNextNotification() {
+if (notificationQueue.length === 0) {
+isShowingNotification = false;
+return;
+}
+isShowingNotification = true;
+const notificationText = notificationQueue.shift();
+notification.querySelector('span').textContent = notificationText;
+notification.classList.add('show');
+notificationTimer = 240;
+setTimeout(() => {
+notification.classList.remove('show');
+setTimeout(showNextNotification, 500);
+}, 4000);
+}
+// Enqueue notification
+function enqueueNotification(text) {
+notificationQueue.push(text);
+if (!isShowingNotification) {
+showNextNotification();
+}
+}
+// Show top notification
+function showTopNotification(text) {
+topNotificationText = text;
+topNotificationAlpha = 0;
+topNotificationTimer = 240;
+}
+// Find closest interactive object
+function findClosestInteractiveObject() {
+interactiveObjects = [];
+if (currentRoom === 0) {
+if (!keycard.collected) {
+const dist = Math.sqrt((playerScreenX - (keycard.roomX - backgroundOffsetX))**2 + (playerY - keycard.roomY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: keycard, dist: dist, type: 'keycard'});
+}
+}
+if (cardReader.state !== 'success') {
+const dist = Math.sqrt((playerScreenX - (cardReader.roomX - backgroundOffsetX))**2 + (playerY - cardReader.roomY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: cardReader, dist: dist, type: 'cardReader'});
+}
+}
+if (doorOpenProgress >= 1) {
+const doorwayX = 1560 - backgroundOffsetX;
+const doorwayY = 250;
+const dist = Math.sqrt((playerScreenX - doorwayX)**2 + (playerY - doorwayY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: {type: 'doorway'}, dist: dist, type: 'doorway'});
+}
+}
+const cafeteriaDoorX = 100 - backgroundOffsetX;
+const cafeteriaDoorY = 250;
+const dist = Math.sqrt((playerScreenX - cafeteriaDoorX)**2 + (playerY - cafeteriaDoorY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: {type: 'cafeteria'}, dist: dist, type: 'cafeteria'});
+}
+if (yellowDoorOpenProgress >= 1) {
+const corridorEntranceX = 1810 - backgroundOffsetX;
+const corridorEntranceY = 250;
+const dist = Math.sqrt((playerScreenX - corridorEntranceX)**2 + (playerY - corridorEntranceY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: {type: 'corridorEntrance'}, dist: dist, type: 'corridorEntrance'});
+}
+}
+}
+else if (currentRoom === 1) {
+if (!remoteControl.collected) {
+const dist = Math.sqrt((playerScreenX - (remoteControl.roomX - backgroundOffsetX))**2 + (playerY - remoteControl.roomY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: remoteControl, dist: dist, type: 'remote'});
+}
+}
+const doorwayX = 260 - backgroundOffsetX;
+const doorwayY = 250;
+const dist = Math.sqrt((playerScreenX - doorwayX)**2 + (playerY - doorwayY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: {type: 'exit'}, dist: dist, type: 'exit'});
+}
+}
+else if (currentRoom === 2) {
+if (hasRemote) {
+for (let i = 0; i < 2; i++) {
+if (!batteries[i].collected) {
+const dist = Math.sqrt((playerScreenX - (batteries[i].roomX - backgroundOffsetX))**2 + (playerY - batteries[i].roomY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: batteries[i], dist: dist, type: 'battery'});
+}
+}
+}
+}
+const rightDoorX = 1180 - backgroundOffsetX;
+const rightDoorY = 250;
+const distRight = Math.sqrt((playerScreenX - rightDoorX)**2 + (playerY - rightDoorY)**2);
+if (distRight < interactionRadius) {
+interactiveObjects.push({obj: {type: 'exitRight'}, dist: distRight, type: 'exitRight'});
+}
+}
+else if (currentRoom === 3) {
+if (corridorCardReader.state !== 'success') {
+const dist = Math.sqrt((playerScreenX - (corridorCardReader.roomX - backgroundOffsetX))**2 + (playerY - corridorCardReader.roomY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: corridorCardReader, dist: dist, type: 'corridorCardReader'});
+}
+}
+const exitX = 100 - backgroundOffsetX;
+const exitY = 250;
+const dist = Math.sqrt((playerScreenX - exitX)**2 + (playerY - exitY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: {type: 'exitCorridor'}, dist: dist, type: 'exitCorridor'});
+}
+if (corridorDoorOpen) {
+const natureEntranceX = 2160 - backgroundOffsetX;
+const natureEntranceY = 250;
+const dist = Math.sqrt((playerScreenX - natureEntranceX)**2 + (playerY - natureEntranceY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: {type: 'natureEntrance'}, dist: dist, type: 'natureEntrance'});
+}
+}
+}
+else if (currentRoom === 4) {
+const exitX = 100 - backgroundOffsetX;
+const exitY = 250;
+const dist = Math.sqrt((playerScreenX - exitX)**2 + (playerY - exitY)**2);
+if (dist < interactionRadius) {
+interactiveObjects.push({obj: {type: 'exitNature'}, dist: dist, type: 'exitNature'});
+}
+}
+if (interactiveObjects.length > 0) {
+interactiveObjects.sort((a, b) => a.dist - b.dist);
+closestObject = interactiveObjects[0].obj;
+} else {
+closestObject = null;
+}
+}
+// Main draw function
+function draw() {
+ctx.clearRect(0, 0, canvas.width, canvas.height);
+if (gameState === 'menu' || gameState === 'fading_out') {
+drawMenuScene();
+}
+if (gameState === 'fading_in' || gameState === 'game_scene') {
+drawGameScene();
+}
+if (gameState === 'main_game') {
+if (currentRoom === 0) {
+drawRoom0();
+} else if (currentRoom === 1) {
+drawRoom1();
+} else if (currentRoom === 2) {
+drawRoom2();
+} else if (currentRoom === 3) {
+drawRoom3();
+} else if (currentRoom === 4) {
+drawRoom4();
+}
+if (droneMoveMode && droneMarkerX !== null) {
+ctx.fillStyle = droneMarkerValid ? '#ffffff' : '#ff0000';
+ctx.fillRect(droneMarkerX - 15, droneMarkerY - 25, 30, 40);
+ctx.clearRect(droneMarkerX - 5, droneMarkerY - 15, 10, 10);
+ctx.strokeStyle = droneMarkerValid ? '#ffffff' : '#ff0000';
+ctx.lineWidth = 2;
+ctx.beginPath();
+ctx.moveTo(droneMarkerX, droneMarkerY - 25);
+ctx.lineTo(droneMarkerX, droneMarkerY - 40);
+ctx.stroke();
+}
+drawTeleportEffect();
+drawTopNotification();
+drawDroneMoveHint();
+}
+if (fadeAlpha > 0) {
+ctx.fillStyle = `rgba(0, 0, 0, ${fadeAlpha})`;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+if (quickFadeAlpha > 0) {
+ctx.fillStyle = `rgba(0, 0, 0, ${quickFadeAlpha})`;
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+}
+if (gameState === 'game_scene') {
+if (messageAlpha > 0 && clockClickCount < 5) {
+ctx.fillStyle = `rgba(255, 255, 255, ${messageAlpha})`;
+ctx.font = '14px monospace';
+ctx.textAlign = 'center';
+ctx.fillText(translation.clockMessage,
+canvas.width / 2, canvas.height - 40);
+ctx.fillText(translation.clockInstruction,
+canvas.width / 2, canvas.height - 20);
+}
+if (clockAlpha > 0 && clockClickCount < 5) {
+drawClock(canvas.width - 60, canvas.height - 60, clockAlpha);
+}
+}
+requestAnimationFrame(draw);
+}
+// Game loop
+function gameLoop() {
+if (gameState === 'fading_out') {
+fadeAlpha = Math.min(1, fadeAlpha + fadeSpeed);
+if (fadeAlpha >= 1) {
+gameState = 'fading_in';
+}
+} else if (gameState === 'fading_in') {
+fadeAlpha = Math.max(0, fadeAlpha - fadeSpeed);
+if (fadeAlpha <= 0) {
+gameState = 'game_scene';
+}
+} else if (gameState === 'game_scene') {
+sceneTime++;
+if (sceneTime > 60) messageAlpha = Math.min(1, messageAlpha + 0.05);
+if (sceneTime > 120) clockAlpha = Math.min(1, clockAlpha + 0.05);
+if (clockAnimationState === 'grow') {
+clockScale = Math.min(1.3, clockScale + clockAnimationSpeed);
+if (clockScale >= 1.3) clockAnimationState = 'shrink';
+} else if (clockAnimationState === 'shrink') {
+clockScale = Math.max(1.0, clockScale - clockAnimationSpeed);
+if (clockScale <= 1.0) {
+clockScale = 1.0;
+clockAnimationState = null;
+}
+}
+if (isQuickFading) {
+if (quickFadeDirection === 'out') {
+quickFadeAlpha = Math.min(1, quickFadeAlpha + 0.2);
+if (quickFadeAlpha >= 1) {
+if (clockClickCount === 3) doorOpen = true;
+else if (clockClickCount === 4) captainSmudged = true;
+quickFadeDirection = 'in';
+}
+} else if (quickFadeDirection === 'in') {
+quickFadeAlpha = Math.max(0, quickFadeAlpha - 0.2);
+if (quickFadeAlpha <= 0) {
+quickFadeAlpha = 0;
+isQuickFading = false;
+quickFadeDirection = null;
+if (clockClickCount === 5) {
+clockAlpha = 0;
+messageAlpha = 0;
+afterFifthClickFade = true;
+fadeAlpha = 0;
+}
+}
+}
+}
+if (afterFifthClickFade) {
+fadeAlpha = Math.min(1, fadeAlpha + 0.00833);
+if (fadeAlpha >= 1) {
+afterFifthClickFade = false;
+gameState = 'black_screen_wait';
+blackScreenStartTime = Date.now();
+}
+}
+} else if (gameState === 'black_screen_wait') {
+if (Date.now() - blackScreenStartTime >= 2000) {
+gameState = 'main_game';
+controls.style.display = 'flex';
+inventoryBtn.style.display = 'block';
+fadeAlpha = 1;
+}
+} else if (gameState === 'main_game') {
+if (isTransitioningRooms) {
+roomTransitionTimer++;
+if (roomTransitionTimer < 60) {
+fadeAlpha = Math.min(1, fadeAlpha + 0.03);
+} else if (roomTransitionTimer < 120) {
+if (roomTransitionTimer === 60) {
+if (currentRoom === 0 && closestObject && closestObject.type === 'doorway') {
+currentRoom = 1;
+playerRoomX = 260;
+} else if (currentRoom === 1 && closestObject && closestObject.type === 'exit') {
+currentRoom = 0;
+playerRoomX = 1560;
+} else if (currentRoom === 0 && closestObject && closestObject.type === 'cafeteria') {
+currentRoom = 2;
+playerRoomX = 1180;
+} else if (currentRoom === 2 && closestObject && closestObject.type === 'exitRight') {
+currentRoom = 0;
+playerRoomX = 100;
+} else if (currentRoom === 0 && closestObject && closestObject.type === 'corridorEntrance') {
+currentRoom = 3;
+playerRoomX = 100;
+} else if (currentRoom === 3 && closestObject && closestObject.type === 'exitCorridor') {
+currentRoom = 0;
+playerRoomX = 1810;
+} else if (currentRoom === 3 && closestObject && closestObject.type === 'natureEntrance') {
+currentRoom = 4;
+playerRoomX = 100;
+} else if (currentRoom === 4 && closestObject && closestObject.type === 'exitNature') {
+currentRoom = 3;
+playerRoomX = 2160;
+}
+playerY = 320;
+backgroundOffsetX = playerRoomX - canvas.width / 2;
+backgroundOffsetX = Math.max(0, Math.min(maxBackgroundOffset, backgroundOffsetX));
+playerScreenX = playerRoomX - backgroundOffsetX;
+}
+fadeAlpha = Math.max(0, fadeAlpha - 0.03);
+} else {
+isTransitioningRooms = false;
+roomTransitionTimer = 0;
+}
+} else {
+fadeAlpha = Math.max(0, fadeAlpha - 0.03);
+}
+if (isJumping) {
+playerVelocityY += 0.6;
+playerY += playerVelocityY;
+if (playerY >= 320) {
+playerY = 320;
+isJumping = false;
+playerVelocityY = 0;
+}
+}
+if (leftPressed) playerRoomX -= 5;
+if (rightPressed) playerRoomX += 5;
+playerRoomX = Math.max(0, Math.min(roomWidth, playerRoomX));
+let newBackgroundOffsetX = playerRoomX - canvas.width / 2;
+backgroundOffsetX = Math.max(0, Math.min(maxBackgroundOffset, newBackgroundOffsetX));
+playerScreenX = playerRoomX - backgroundOffsetX;
+if (!isJumping && (leftPressed || rightPressed)) {
+isWalking = true;
+walkCycle += 0.1;
+if (walkCycle > 1) walkCycle = 0;
+} else {
+isWalking = false;
+}
+findClosestInteractiveObject();
+if (droneActive) {
+droneFloatingOffset = Math.sin(Date.now() / 200) * 5;
+droneFloatingDirection = Math.sin(Date.now() / 100) > 0 ? 1 : -1;
+if (droneMoving && droneTargetX !== null) {
+const dx = droneTargetX - droneX;
+const dy = droneTargetY - droneY;
+const dist = Math.sqrt(dx*dx + dy*dy);
+if (dist > 2) {
+droneX += dx * 0.05;
+droneY += dy * 0.05;
+} else {
+droneMoving = false;
+droneTargetX = null;
+droneTargetY = null;
+droneMoveHintVisible = false;
+}
+}
+}
+if (currentRoom === 0 && droneActive && droneRoom === 0 && !testButton1.touched) {
+const button1ScreenX = testButton1.roomX - backgroundOffsetX;
+const button1ScreenY = testButton1.roomY;
+const droneScreenX = droneX - backgroundOffsetX + droneFloatingOffset * droneFloatingDirection;
+const droneScreenY = droneY;
+const dist1 = Math.sqrt((droneScreenX - button1ScreenX)**2 + (droneScreenY - button1ScreenY)**2);
+if (dist1 < 30) {
+testButton1.touched = true;
+testButton2.active = true;
+}
+}
+if (currentRoom === 0 && droneActive && droneRoom === 0 && testButton2.active && !testButton2.touched) {
+const button2ScreenX = testButton2.roomX - backgroundOffsetX;
+const button2ScreenY = testButton2.roomY;
+const droneScreenX = droneX - backgroundOffsetX + droneFloatingOffset * droneFloatingDirection;
+const droneScreenY = droneY;
+const dist2 = Math.sqrt((droneScreenX - button2ScreenX)**2 + (droneScreenY - button2ScreenY)**2);
+if (dist2 < 30) {
+testButton2.touched = true;
+}
+}
+if (testButton1.touched && testButton2.touched && yellowDoorOpenProgress === 0 && !yellowDoorOpenTimer) {
+yellowDoorOpenTimer = setTimeout(() => {
+yellowDoorOpenProgress = 0.01;
+}, 2000);
+}
+if (yellowDoorOpenProgress > 0 && yellowDoorOpenProgress < 1) {
+yellowDoorOpenProgress = Math.min(1, yellowDoorOpenProgress + 0.02);
+}
+if (interactPressed && !isJumping && closestObject) {
+interactPressed = false;
+if (currentRoom === 0) {
+if (closestObject === keycard && !keycard.collected) {
+keycard.collected = true;
+hasBlueKeycard = true;
+notification.classList.add('show');
+notificationTimer = 240;
+drawNotificationKeycard();
+updateInventoryDisplay();
+}
+if (closestObject === cardReader && cardReader.state !== 'success') {
+if (!hasBlueKeycard) {
+cardReader.state = 'error';
+cardReader.stateTimer = 120;
+} else {
+cardReader.state = 'success';
+setTimeout(() => {
+if (gameState === 'main_game' && currentRoom === 0) {
+doorOpenProgress = 0.01;
+}
+}, 1000);
+}
+}
+if (closestObject.type === 'doorway' && doorOpenProgress >= 1) {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+if (closestObject.type === 'cafeteria') {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+if (closestObject.type === 'corridorEntrance' && yellowDoorOpenProgress >= 1) {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+}
+else if (currentRoom === 1) {
+if (closestObject === remoteControl && !remoteControl.collected) {
+remoteControl.collected = true;
+hasRemote = true;
+notification.classList.add('show');
+notificationTimer = 240;
+drawNotificationRemote();
+updateInventoryDisplay();
+if (!hasShownBatteriesTutorial) {
+showTopNotification(translation.collectBatteries);
+hasShownBatteriesTutorial = true;
+}
+}
+if (closestObject.type === 'exit') {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+}
+else if (currentRoom === 2) {
+if (hasRemote) {
+for (let i = 0; i < 2; i++) {
+if (closestObject === batteries[i] && !batteries[i].collected) {
+batteries[i].collected = true;
+batteriesCollected++;
+notification.classList.add('show');
+notificationTimer = 240;
+drawNotificationBattery();
+updateInventoryDisplay();
+if (batteriesCollected === 2) {
+droneActive = true;
+droneRoom = 0;
+droneMoveBtn.style.display = 'flex';
+droneTeleportBtn.style.display = 'flex';
+drawDroneIcons();
+if (!hasShownDroneTutorial) {
+droneTutorialStep = 1;
+showTopNotification(translation.startTutorial);
+hasShownDroneTutorial = true;
+}
+}
+}
+}
+}
+if (closestObject.type === 'exitRight') {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+}
+else if (currentRoom === 3) {
+if (closestObject === corridorCardReader && corridorCardReader.state !== 'success') {
+if (!hasBlueKeycard) {
+corridorCardReader.state = 'error';
+corridorCardReader.stateTimer = 120;
+} else {
+corridorCardReader.state = 'success';
+corridorDoorOpen = true;
+setTimeout(() => {
+if (gameState === 'main_game' && currentRoom === 3) {
+}
+}, 1000);
+}
+}
+if (closestObject.type === 'exitCorridor') {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+if (closestObject.type === 'natureEntrance' && corridorDoorOpen) {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+}
+else if (currentRoom === 4) {
+if (closestObject.type === 'exitNature') {
+isTransitioningRooms = true;
+roomTransitionTimer = 0;
+}
+}
+}
+if (!hasShownTutorial && fadeAlpha < 0.1 && currentRoom === 0) {
+showTopNotification(translation.tutorial1);
+setTimeout(() => {
+if (gameState === 'main_game') {
+showTopNotification(translation.tutorial2);
+}
+}, 5000);
+hasShownTutorial = true;
+}
+if (hasShownDroneTutorial && droneTutorialStep === 1) {
+if (topNotificationTimer <= 100) {
+droneTutorialStep = 2;
+showTopNotification(translation.teleportTutorial);
+}
+}
+if (cardReader.stateTimer > 0) {
+cardReader.stateTimer--;
+if (cardReader.stateTimer <= 0) {
+cardReader.state = 'normal';
+}
+}
+if (corridorCardReader.stateTimer > 0) {
+corridorCardReader.stateTimer--;
+if (corridorCardReader.stateTimer <= 0) {
+corridorCardReader.state = 'normal';
+}
+}
+if (notificationTimer > 0) {
+notificationTimer--;
+if (notificationTimer <= 0) {
+notification.classList.remove('show');
+}
+}
+if (topNotificationTimer > 0) {
+topNotificationTimer--;
+if (topNotificationTimer > 200) {
+topNotificationAlpha = Math.min(1, topNotificationAlpha + 0.05);
+} else if (topNotificationTimer < 40) {
+topNotificationAlpha = Math.max(0, topNotificationAlpha - 0.05);
+}
+} else {
+topNotificationText = '';
+topNotificationAlpha = 0;
+}
+if (doorOpenProgress > 0 && doorOpenProgress < 1) {
+doorOpenProgress = Math.min(1, doorOpenProgress + 0.02);
+}
+}
+requestAnimationFrame(gameLoop);
+}
+// Initialize
+draw();
+gameLoop();
+// Play button click handler
+playButton.addEventListener('click', () => {
+if (gameState === 'menu') {
+playButton.classList.add('green');
+gameState = 'fading_out';
+setTimeout(() => {
+playButton.style.display = 'none';
+languageSelector.style.display = 'none';
+gameStatusMessage.style.display = 'none';
+}, 300);
+}
+});
+// Canvas click handler for clock and drone marker
+canvas.addEventListener('click', (e) => {
+if (gameState === 'game_scene' && clockAlpha > 0.5 && !isQuickFading && clockClickCount < 5) {
+const now = Date.now();
+if (now - lastClockClickTime < 1000) return;
+const rect = canvas.getBoundingClientRect();
+const scaleX = canvas.width / rect.width;
+const scaleY = canvas.height / rect.height;
+const mouseX = (e.clientX - rect.left) * scaleX;
+const mouseY = (e.clientY - rect.top) * scaleY;
+const clockX = canvas.width - 60;
+const clockY = canvas.height - 60;
+if (mouseX > clockX - 35 && mouseX < clockX + 35 &&
+mouseY > clockY - 35 && mouseY < clockY + 35) {
+lastClockClickTime = now;
+clockClickCount++;
+clockAnimationState = 'grow';
+isQuickFading = true;
+quickFadeAlpha = 0;
+quickFadeDirection = 'out';
+if (clockClickCount < 5) {
+currentHour++;
+if (currentHour > 8) currentHour = 3;
+}
+}
+}
+if (gameState === 'main_game' && droneMoveMode && !droneMoving) {
+const rect = canvas.getBoundingClientRect();
+const scaleX = canvas.width / rect.width;
+const scaleY = canvas.height / rect.height;
+droneMarkerX = (e.clientX - rect.left) * scaleX;
+droneMarkerY = (e.clientY - rect.top) * scaleY;
+droneMarkerValid = (droneRoom === currentRoom);
+if (droneMarkerValid) {
+const targetRoomX = droneMarkerX + backgroundOffsetX;
+droneTargetX = targetRoomX;
+droneTargetY = droneMarkerY;
+droneMoving = true;
+droneMoveHintVisible = false;
+}
+setTimeout(() => {
+droneMoveMode = false;
+droneMarkerX = null;
+droneMarkerY = null;
+}, 1000);
+}
+});
+// Control button handlers
+leftBtn.addEventListener('touchstart', (e) => { e.preventDefault(); leftPressed = true; });
+leftBtn.addEventListener('mousedown', () => leftPressed = true);
+rightBtn.addEventListener('touchstart', (e) => { e.preventDefault(); rightPressed = true; });
+rightBtn.addEventListener('mousedown', () => rightPressed = true);
+document.addEventListener('touchend', () => {
+leftPressed = false;
+rightPressed = false;
+interactCooldown = false;
+});
+document.addEventListener('mouseup', () => {
+leftPressed = false;
+rightPressed = false;
+interactCooldown = false;
+});
+jumpBtn.addEventListener('touchstart', (e) => {
+e.preventDefault();
+if (!isJumping && gameState === 'main_game') {
+isJumping = true;
+playerVelocityY = -12;
+}
+});
+jumpBtn.addEventListener('mousedown', () => {
+if (!isJumping && gameState === 'main_game') {
+isJumping = true;
+playerVelocityY = -12;
+}
+});
+interactBtn.addEventListener('touchstart', (e) => {
+e.preventDefault();
+if (!interactCooldown && gameState === 'main_game' && !isJumping && closestObject) {
+interactPressed = true;
+interactCooldown = true;
+}
+});
+interactBtn.addEventListener('mousedown', () => {
+if (!interactCooldown && gameState === 'main_game' && !isJumping && closestObject) {
+interactPressed = true;
+interactCooldown = true;
+}
+});
+inventoryBtn.addEventListener('click', () => {
+inventoryPanel.style.display = 'block';
+updateInventoryDisplay();
+});
+closeInventoryBtn.addEventListener('click', () => {
+inventoryPanel.style.display = 'none';
+});
+droneTeleportBtn.addEventListener('click', () => {
+if (droneActive && !teleportEffectActive) {
+teleportEffectActive = true;
+teleportEffectStartTime = Date.now();
+const targetRoom = currentRoom;
+setTimeout(() => {
+droneRoom = targetRoom;
+droneX = droneTeleportPositions[targetRoom].x;
+droneY = droneTeleportPositions[targetRoom].y;
+droneTeleporting = true;
+droneTeleportProgress = 0;
+setTimeout(() => {
+droneTeleporting = false;
+}, 500);
+}, TELEPORT_EFFECT_DURATION);
+}
+});
+droneMoveBtn.addEventListener('click', () => {
+if (droneActive && !droneMoving) {
+droneMoveMode = true;
+droneMoveHintVisible = true;
+}
+});
+// Initialize UI
+updateUIElements();
+languageSelector.style.display = 'block';
+gameStatusMessage.style.display = 'block';
+});
+</script>
+</body>
+</html>
+
